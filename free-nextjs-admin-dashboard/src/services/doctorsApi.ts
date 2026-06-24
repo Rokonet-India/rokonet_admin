@@ -1,0 +1,174 @@
+import { API_BASE_URL, apiEndpoints } from "@/config/apiConfig";
+import { authFetchJson } from "@/services/apiClient";
+
+export interface Doctor {
+  id: number;
+  name: string;
+  mobile: string;
+  email: string | null;
+  role: string;
+  profile_picture: string | null;
+  headquarters: string | null;
+  dob: string | null;
+  blood_group: string | null;
+  registration_no: string | null;
+  clinic_name: string | null;
+  clinic_address: string | null;
+  qualification: string | null;
+  designation: string | null;
+  city: string | null;
+  created_by: string | null;
+  updated_by: string | null;
+  is_active: number;
+  created_on: string | null;
+  updated_on: string | null;
+}
+
+export interface DoctorsListResponse {
+  status: string;
+  data: Doctor[];
+  total: number;
+  page: number;
+  pages: number;
+  page_size: number;
+  message?: string;
+}
+
+export interface CreateDoctorPayload {
+  admin_id: number;
+  name: string;
+  mobile: string;
+  email: string;
+  role: "doctor";
+  is_active: number;
+  profile_picture?: string;
+}
+
+export interface CreateDoctorResponse extends Doctor {
+  user_id?: number;
+  message?: string;
+}
+
+export interface DoctorViewResponse extends Doctor {
+  status: string;
+  user_id?: number;
+  connected_doctors_count?: number;
+  connected_mr_count?: number;
+  requirement_count?: number;
+  job_count?: number;
+  last_login?: string | null;
+  active_sessions?: unknown[];
+  message?: string;
+}
+
+export interface UpdateDoctorPayload {
+  admin_id: number;
+  user_id: number;
+  name: string;
+  mobile: string;
+  email: string;
+  role: "doctor";
+  headquarters: string | null;
+  dob: string | null;
+  blood_group: string | null;
+  registration_no: string | null;
+  clinic_name: string | null;
+  clinic_address: string | null;
+  qualification: string | null;
+  designation: string | null;
+  city: string | null;
+  is_active: number;
+}
+
+export interface UpdateDoctorResponse extends Doctor {
+  user_id?: number;
+  message?: string;
+}
+
+export async function fetchDoctorsList(
+  adminId: number,
+  _accessToken?: string
+): Promise<DoctorsListResponse> {
+  const url = new URL(`${API_BASE_URL}${apiEndpoints.admin.doctorsList}`);
+  url.searchParams.set("admin_id", String(adminId));
+
+  const { response, data } = await authFetchJson<DoctorsListResponse>(
+    url.toString(),
+    { method: "GET" }
+  );
+
+  if (!response.ok || data.status !== "success") {
+    throw new Error(data.message || "Failed to load doctors");
+  }
+
+  return data;
+}
+
+export async function createDoctor(
+  payload: CreateDoctorPayload,
+  _accessToken?: string
+): Promise<CreateDoctorResponse> {
+  const { response, data } = await authFetchJson<CreateDoctorResponse>(
+    `${API_BASE_URL}${apiEndpoints.admin.doctorsCreate}`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to create doctor");
+  }
+
+  return data;
+}
+
+export async function fetchDoctorView(
+  adminId: number,
+  userId: number,
+  _accessToken?: string
+): Promise<DoctorViewResponse> {
+  const url = new URL(`${API_BASE_URL}${apiEndpoints.admin.doctorsView}`);
+  url.searchParams.set("admin_id", String(adminId));
+  url.searchParams.set("user_id", String(userId));
+
+  const { response, data } = await authFetchJson<DoctorViewResponse>(
+    url.toString(),
+    { method: "GET" }
+  );
+
+  if (!response.ok || data.status !== "success") {
+    throw new Error(data.message || "Failed to load doctor details");
+  }
+
+  return data;
+}
+
+export async function updateDoctor(
+  payload: UpdateDoctorPayload,
+  _accessToken?: string
+): Promise<UpdateDoctorResponse> {
+  const { response, data } = await authFetchJson<UpdateDoctorResponse>(
+    `${API_BASE_URL}${apiEndpoints.admin.doctorsUpdate}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to update doctor");
+  }
+
+  return data;
+}
+
+export function getDoctorImageUrl(profilePicture: string | null): string | null {
+  if (!profilePicture) {
+    return null;
+  }
+  if (profilePicture.startsWith("http")) {
+    return profilePicture;
+  }
+  return `${API_BASE_URL}${profilePicture.startsWith("/") ? "" : "/"}${profilePicture}`;
+}

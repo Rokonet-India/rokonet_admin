@@ -1,4 +1,4 @@
-import CrudFormPage from "@/components/crud/CrudFormPage";
+import AddDoctorForm from "@/components/doctor/AddDoctorForm";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function AddDoctorPage() {
-  return <CrudFormPage entityKey="doctor" mode="add" />;
+  return <AddDoctorForm />;
 }

@@ -1,4 +1,4 @@
-import CrudFormPage from "@/components/crud/CrudFormPage";
+import AddMRForm from "@/components/mr/AddMRForm";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function AddMRPage() {
-  return <CrudFormPage entityKey="mr" mode="add" />;
+  return <AddMRForm />;
 }

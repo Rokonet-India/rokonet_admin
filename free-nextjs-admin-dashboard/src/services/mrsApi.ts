@@ -1,0 +1,171 @@
+import { API_BASE_URL, apiEndpoints } from "@/config/apiConfig";
+import { authFetchJson } from "@/services/apiClient";
+
+export interface MR {
+  id: number;
+  name: string;
+  mobile: string;
+  email: string | null;
+  role: string;
+  profile_picture: string | null;
+  headquarters: string | null;
+  dob: string | null;
+  blood_group: string | null;
+  qualification: string | null;
+  designation: string | null;
+  city: string | null;
+  created_by: string | null;
+  updated_by: string | null;
+  is_active: number;
+  created_on: string | null;
+  updated_on: string | null;
+}
+
+export interface MRsListResponse {
+  status: string;
+  data: MR[];
+  message?: string;
+}
+
+export interface CreateMRPayload {
+  admin_id: number;
+  name: string;
+  mobile: string;
+  email: string;
+}
+
+export interface CreateMRResponse extends MR {
+  status?: string;
+  message?: string;
+}
+
+export interface ActiveSession {
+  refresh_token_id: number;
+  device_id: string;
+  device_name: string;
+  login_time: string;
+  elapsed_seconds: number;
+  elapsed: string;
+  expires_at: string;
+}
+
+export interface MRViewResponse extends MR {
+  status: string;
+  connected_doctors_count?: number;
+  connected_mr_count?: number;
+  job_count?: number;
+  tour_plan_count?: number;
+  sample_count?: number;
+  last_login?: string | null;
+  active_sessions?: ActiveSession[];
+  message?: string;
+}
+
+export interface UpdateMRPayload {
+  admin_id: number;
+  user_id: number;
+  name: string;
+  mobile: string;
+  email: string;
+  role: "mr";
+  headquarters: string | null;
+  dob: string | null;
+  blood_group: string | null;
+  qualification: string | null;
+  designation: string | null;
+  city: string | null;
+  is_active: number;
+}
+
+export interface UpdateMRResponse extends MR {
+  status?: string;
+  message?: string;
+}
+
+export async function fetchMRsList(
+  adminId: number,
+  _accessToken?: string
+): Promise<MRsListResponse> {
+  const url = new URL(`${API_BASE_URL}${apiEndpoints.admin.mrsList}`);
+  url.searchParams.set("admin_id", String(adminId));
+
+  const { response, data } = await authFetchJson<MRsListResponse>(
+    url.toString(),
+    { method: "GET" }
+  );
+
+  if (!response.ok || data.status !== "success") {
+    throw new Error(data.message || "Failed to load MRs");
+  }
+
+  return data;
+}
+
+export async function createMR(
+  payload: CreateMRPayload,
+  _accessToken?: string
+): Promise<CreateMRResponse> {
+  const { response, data } = await authFetchJson<CreateMRResponse>(
+    `${API_BASE_URL}${apiEndpoints.admin.mrsCreate}`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to create MR");
+  }
+
+  return data;
+}
+
+export async function fetchMRView(
+  adminId: number,
+  userId: number,
+  _accessToken?: string
+): Promise<MRViewResponse> {
+  const url = new URL(`${API_BASE_URL}${apiEndpoints.admin.mrsView}`);
+  url.searchParams.set("admin_id", String(adminId));
+  url.searchParams.set("user_id", String(userId));
+
+  const { response, data } = await authFetchJson<MRViewResponse>(
+    url.toString(),
+    { method: "GET" }
+  );
+
+  if (!response.ok || data.status !== "success") {
+    throw new Error(data.message || "Failed to load MR details");
+  }
+
+  return data;
+}
+
+export async function updateMR(
+  payload: UpdateMRPayload,
+  _accessToken?: string
+): Promise<UpdateMRResponse> {
+  const { response, data } = await authFetchJson<UpdateMRResponse>(
+    `${API_BASE_URL}${apiEndpoints.admin.mrsUpdate}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to update MR");
+  }
+
+  return data;
+}
+
+export function getMRImageUrl(profilePicture: string | null): string | null {
+  if (!profilePicture) {
+    return null;
+  }
+  if (profilePicture.startsWith("http")) {
+    return profilePicture;
+  }
+  return `${API_BASE_URL}${profilePicture.startsWith("/") ? "" : "/"}${profilePicture}`;
+}

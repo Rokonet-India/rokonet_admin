@@ -1,4 +1,4 @@
-import CrudFormPage from "@/components/crud/CrudFormPage";
+import AddNewsForm from "@/components/news/AddNewsForm";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function AddNewsPage() {
-  return <CrudFormPage entityKey="news" mode="add" />;
+  return <AddNewsForm />;
 }
