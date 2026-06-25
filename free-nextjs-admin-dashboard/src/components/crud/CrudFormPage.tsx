@@ -13,6 +13,7 @@ import {
 import { CrudEntityKey } from "@/components/crud/types";
 import Button from "@/components/ui/button/Button";
 import { crudConfigs } from "@/config/crudConfigs";
+import { isValidPhone, PHONE_ERROR_MESSAGE } from "@/lib/phoneValidation";
 import { useCrudData } from "@/context/CrudDataContext";
 import { Doctor, MR, News } from "@/data/dummyData";
 import { useEffect, useState } from "react";
@@ -67,6 +68,18 @@ export default function CrudFormPage({
 
     if (missingField) {
       alert(`Please fill in ${missingField.label}.`);
+      return;
+    }
+
+    const invalidPhoneField = config.fields.find(
+      (field) =>
+        field.type === "tel" &&
+        formData[field.key]?.trim() &&
+        !isValidPhone(formData[field.key].trim())
+    );
+
+    if (invalidPhoneField) {
+      alert(PHONE_ERROR_MESSAGE);
       return;
     }
 

@@ -1,4 +1,5 @@
 import { FormField } from "./types";
+import { normalizePhoneValue } from "@/lib/phoneValidation";
 
 export function getEmptyForm(fields: FormField[]): Record<string, string> {
   return fields.reduce<Record<string, string>>((acc, field) => {
@@ -13,7 +14,10 @@ export function recordToForm<T extends Record<string, unknown>>(
 ): Record<string, string> {
   return fields.reduce<Record<string, string>>((acc, field) => {
     const value = record[field.key];
-    acc[field.key] = value === undefined || value === null ? "" : String(value);
+    const stringValue =
+      value === undefined || value === null ? "" : String(value);
+    acc[field.key] =
+      field.type === "tel" ? normalizePhoneValue(stringValue) : stringValue;
     return acc;
   }, {});
 }

@@ -1,7 +1,9 @@
 "use client";
 
 import Label from "@/components/form/Label";
+import DatePicker from "@/components/form/date-picker";
 import Input from "@/components/form/input/InputField";
+import Select from "@/components/form/Select";
 import TextArea from "@/components/form/input/TextArea";
 import Alert from "@/components/ui/alert/Alert";
 import Button from "@/components/ui/button/Button";
@@ -11,6 +13,8 @@ import {
   updateAdminProfile,
 } from "@/services/adminProfileApi";
 import { getAuthSession, updateAuthProfile } from "@/services/authSession";
+import { isValidPhone, normalizePhoneValue, PHONE_ERROR_MESSAGE } from "@/lib/phoneValidation";
+import { getBloodGroupSelectOptions } from "@/lib/bloodGroupOptions";
 import React, { FormEvent, useEffect, useState } from "react";
 
 function fileToBase64(file: File): Promise<string> {
@@ -62,7 +66,7 @@ export default function EditProfileModal({
 
     setName(user.name);
     setEmail(user.email || "");
-    setMobile(user.mobile);
+    setMobile(normalizePhoneValue(user.mobile));
     setHeadquarters(user.headquarters || "");
     setDob(user.dob || "");
     setBloodGroup(user.blood_group || "");
@@ -98,6 +102,11 @@ export default function EditProfileModal({
 
     if (!name.trim() || !mobile.trim()) {
       setError("Please fill in name and mobile.");
+      return;
+    }
+
+    if (!isValidPhone(mobile.trim())) {
+      setError(PHONE_ERROR_MESSAGE);
       return;
     }
 
@@ -209,18 +218,22 @@ export default function EditProfileModal({
               </div>
               <div>
                 <Label>Date of Birth</Label>
-                <Input
-                  type="date"
+                <DatePicker
+                  id="profile-dob"
                   value={dob}
-                  onChange={(event) => setDob(event.target.value)}
+                  onValueChange={setDob}
+                  placeholder="Select date of birth"
+                  disableFuture
                 />
               </div>
               <div>
                 <Label>Blood Group</Label>
-                <Input
-                  type="text"
-                  value={bloodGroup}
-                  onChange={(event) => setBloodGroup(event.target.value)}
+                <Select
+                  key={`blood-group-${bloodGroup}`}
+                  options={getBloodGroupSelectOptions(bloodGroup)}
+                  placeholder="Select blood group"
+                  defaultValue={bloodGroup}
+                  onChange={setBloodGroup}
                 />
               </div>
               <div>

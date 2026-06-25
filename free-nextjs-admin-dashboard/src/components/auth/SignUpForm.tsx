@@ -5,6 +5,7 @@ import Label from "@/components/form/Label";
 import Alert from "@/components/ui/alert/Alert";
 import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
 import { signupUser } from "@/services/authApi";
+import { isValidPhone, PHONE_ERROR_MESSAGE } from "@/lib/phoneValidation";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { FormEvent, useState } from "react";
@@ -27,6 +28,11 @@ export default function SignUpForm() {
 
     if (!name.trim() || !mobile.trim() || !pin.trim()) {
       setError("Please fill in all required fields.");
+      return;
+    }
+
+    if (!isValidPhone(mobile.trim())) {
+      setError(PHONE_ERROR_MESSAGE);
       return;
     }
 

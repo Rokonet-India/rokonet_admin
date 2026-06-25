@@ -1,4 +1,5 @@
 import React, { FC } from "react";
+import { sanitizePhoneInput } from "@/lib/phoneValidation";
 
 interface InputProps {
   type?: "text" | "number" | "email" | "password" | "date" | "time" | string;
@@ -35,6 +36,21 @@ const Input: FC<InputProps> = ({
   error = false,
   hint,
 }) => {
+  const isPhoneInput = type === "tel";
+
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (!onChange) {
+      return;
+    }
+
+    if (isPhoneInput) {
+      const sanitizedValue = sanitizePhoneInput(event.target.value);
+      event.target.value = sanitizedValue;
+    }
+
+    onChange(event);
+  };
+
   // Determine input styles based on state (disabled, success, error)
   let inputClasses = `h-11 w-full rounded-lg border appearance-none px-4 py-2.5 text-sm shadow-theme-xs placeholder:text-gray-400 focus:outline-hidden focus:ring-3 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800 ${className}`;
 
@@ -58,11 +74,14 @@ const Input: FC<InputProps> = ({
         placeholder={placeholder}
         defaultValue={defaultValue}
         value={value}
-        onChange={onChange}
+        onChange={handleChange}
         min={min}
         max={max}
         step={step}
         disabled={disabled}
+        inputMode={isPhoneInput ? "numeric" : undefined}
+        maxLength={isPhoneInput ? 10 : undefined}
+        pattern={isPhoneInput ? "[6-9][0-9]{9}" : undefined}
         className={inputClasses}
       />
 

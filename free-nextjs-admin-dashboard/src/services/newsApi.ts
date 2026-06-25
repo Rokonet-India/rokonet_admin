@@ -202,3 +202,31 @@ export async function updateNews(
 
   return data;
 }
+
+export interface DeleteNewsPayload {
+  admin_id: number;
+  news_id: number;
+}
+
+export interface DeleteNewsResponse {
+  status: string;
+  message?: string;
+}
+
+export async function deleteNews(
+  payload: DeleteNewsPayload
+): Promise<DeleteNewsResponse> {
+  const { response, data } = await authFetchJson<DeleteNewsResponse>(
+    `${API_BASE_URL}${apiEndpoints.admin.newsDelete}`,
+    {
+      method: "DELETE",
+      body: JSON.stringify(payload),
+    }
+  );
+
+  if (!response.ok || data.status !== "success") {
+    throw new Error(data.message || "Failed to delete news");
+  }
+
+  return data;
+}

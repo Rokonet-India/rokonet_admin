@@ -160,6 +160,35 @@ export async function updateMR(
   return data;
 }
 
+export interface DeleteMRPayload {
+  admin_id: number;
+  user_id: number;
+}
+
+export interface DeleteMRResponse {
+  status: string;
+  message?: string;
+}
+
+export async function deleteMR(
+  payload: DeleteMRPayload,
+  _accessToken?: string
+): Promise<DeleteMRResponse> {
+  const { response, data } = await authFetchJson<DeleteMRResponse>(
+    `${API_BASE_URL}${apiEndpoints.admin.mrsDelete}`,
+    {
+      method: "DELETE",
+      body: JSON.stringify(payload),
+    }
+  );
+
+  if (!response.ok || data.status !== "success") {
+    throw new Error(data.message || "Failed to delete MR");
+  }
+
+  return data;
+}
+
 export function getMRImageUrl(profilePicture: string | null): string | null {
   if (!profilePicture) {
     return null;

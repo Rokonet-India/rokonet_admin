@@ -47,7 +47,7 @@ export default function CrudFormFields({
               key={`${formKey}-${field.key}`}
               type={field.type}
               placeholder={field.placeholder}
-              defaultValue={formData[field.key] ?? ""}
+              value={formData[field.key] ?? ""}
               onChange={(event) => onFieldChange(field.key, event.target.value)}
             />
           )}

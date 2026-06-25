@@ -8,10 +8,7 @@ import PhoneInput from "../group-input/PhoneInput";
 
 export default function InputGroup() {
   const countries = [
-    { code: "US", label: "+1" },
-    { code: "GB", label: "+44" },
-    { code: "CA", label: "+1" },
-    { code: "AU", label: "+61" },
+    { code: "IN", label: "+91" },
   ];
   const handlePhoneNumberChange = (phoneNumber: string) => {
     console.log("Updated phone number:", phoneNumber);
@@ -37,7 +34,7 @@ export default function InputGroup() {
           <PhoneInput
             selectPosition="start"
             countries={countries}
-            placeholder="+1 (555) 000-0000"
+            placeholder="9876543210"
             onChange={handlePhoneNumberChange}
           />
         </div>{" "}
@@ -46,7 +43,7 @@ export default function InputGroup() {
           <PhoneInput
             selectPosition="end"
             countries={countries}
-            placeholder="+1 (555) 000-0000"
+            placeholder="9876543210"
             onChange={handlePhoneNumberChange}
           />
         </div>

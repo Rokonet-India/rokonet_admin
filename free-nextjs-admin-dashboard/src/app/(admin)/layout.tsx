@@ -14,27 +14,27 @@ export default function AdminLayout({
 }) {
   const { isExpanded, isHovered, isMobileOpen } = useSidebar();
 
-  // Dynamic class for main content margin based on sidebar state
-  const mainContentMargin = isMobileOpen
-    ? "ml-0"
+  // Dynamic padding offsets main content for the fixed sidebar without horizontal overflow
+  const mainContentOffset = isMobileOpen
+    ? "lg:pl-0"
     : isExpanded || isHovered
-    ? "lg:ml-[290px]"
-    : "lg:ml-[90px]";
+    ? "lg:pl-[220px]"
+    : "lg:pl-[72px]";
 
   return (
     <CrudDataProvider>
-      <div className="min-h-screen xl:flex">
+      <div className="min-h-screen overflow-x-hidden">
       {/* Sidebar and Backdrop */}
       <AppSidebar />
       <Backdrop />
       {/* Main Content Area */}
       <div
-        className={`flex-1 transition-all  duration-300 ease-in-out ${mainContentMargin}`}
+        className={`min-w-0 w-full transition-all duration-300 ease-in-out ${mainContentOffset}`}
       >
         {/* Header */}
         <AppHeader />
         {/* Page Content */}
-        <div className="p-4 mx-auto max-w-(--breakpoint-2xl) md:p-6">{children}</div>
+        <div className="p-4 mx-auto w-full max-w-full md:p-6">{children}</div>
       </div>
       </div>
     </CrudDataProvider>

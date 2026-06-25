@@ -1,6 +1,7 @@
 "use client";
 
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import TableRowActions from "@/components/common/TableRowActions";
 import Select from "@/components/form/Select";
 import Alert from "@/components/ui/alert/Alert";
 import Button from "@/components/ui/button/Button";
@@ -15,6 +16,7 @@ import { getAuthSession } from "@/services/authSession";
 import {
   NewsDateFilter,
   NewsItem,
+  deleteNews,
   fetchNewsList,
 } from "@/services/newsApi";
 import Link from "next/link";
@@ -33,6 +35,7 @@ export default function NewsCrud() {
   const [dateFilter, setDateFilter] = useState<NewsDateFilter>("this_month");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   const loadNews = useCallback(async () => {
     const session = getAuthSession();
@@ -71,6 +74,36 @@ export default function NewsCrud() {
   const handleDateFilterChange = (value: string) => {
     setDateFilter(value as NewsDateFilter);
     setPage(1);
+  };
+
+  const handleDeleteNews = async (item: NewsItem) => {
+    const confirmed = window.confirm(
+      `Delete news "${item.title}"? This action cannot be undone.`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    const session = getAuthSession();
+    const adminId = session?.userId;
+
+    if (!adminId) {
+      setError("Please sign in to delete news.");
+      return;
+    }
+
+    setDeletingId(item.id);
+    setError("");
+
+    try {
+      await deleteNews({ admin_id: adminId, news_id: item.id });
+      await loadNews();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete news.");
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   return (
@@ -115,37 +148,37 @@ export default function NewsCrud() {
           </div>
 
           <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-white/[0.05]">
-            <div className="max-w-full overflow-x-auto">
-              <Table>
+            <div className="w-full">
+              <Table className="table-fixed w-full">
                 <TableHeader className="border-b border-gray-100 dark:border-white/[0.05]">
                   <TableRow>
                     <TableCell
                       isHeader
-                      className="px-5 py-3 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
+                      className="w-[35%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
                     >
                       Title
                     </TableCell>
                     <TableCell
                       isHeader
-                      className="px-5 py-3 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
+                      className="w-[15%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
                     >
                       Category
                     </TableCell>
                     <TableCell
                       isHeader
-                      className="px-5 py-3 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
+                      className="w-[18%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
                     >
                       Created By
                     </TableCell>
                     <TableCell
                       isHeader
-                      className="px-5 py-3 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
+                      className="w-[17%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
                     >
                       Created On
                     </TableCell>
                     <TableCell
                       isHeader
-                      className="px-5 py-3 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
+                      className="w-[14%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
                     >
                       Actions
                     </TableCell>
@@ -173,31 +206,39 @@ export default function NewsCrud() {
                   ) : (
                     newsItems.map((item) => (
                       <TableRow key={item.id}>
-                        <TableCell className="max-w-xs px-5 py-4 text-start text-theme-sm text-gray-700 dark:text-gray-300">
-                          <span className="line-clamp-2">{item.title}</span>
+                        <TableCell className="px-2 py-3 text-start text-theme-sm text-gray-700 dark:text-gray-300">
+                          <span
+                            className="line-clamp-2 block"
+                            title={item.title}
+                          >
+                            {item.title}
+                          </span>
                         </TableCell>
-                        <TableCell className="px-5 py-4 text-start text-theme-sm text-gray-700 dark:text-gray-300">
-                          {item.category}
+                        <TableCell className="px-2 py-3 text-start text-theme-sm text-gray-700 dark:text-gray-300">
+                          <span className="truncate block" title={item.category}>
+                            {item.category}
+                          </span>
                         </TableCell>
-                        <TableCell className="px-5 py-4 text-start text-theme-sm text-gray-700 dark:text-gray-300">
-                          {item.created_by ?? "-"}
+                        <TableCell className="px-2 py-3 text-start text-theme-sm text-gray-700 dark:text-gray-300">
+                          <span
+                            className="truncate block"
+                            title={item.created_by ?? "-"}
+                          >
+                            {item.created_by ?? "-"}
+                          </span>
                         </TableCell>
-                        <TableCell className="px-5 py-4 text-start text-theme-sm text-gray-700 dark:text-gray-300">
-                          {item.created_on}
+                        <TableCell className="px-2 py-3 text-start text-theme-sm text-gray-700 dark:text-gray-300">
+                          <span className="truncate block" title={item.created_on}>
+                            {item.created_on}
+                          </span>
                         </TableCell>
-                        <TableCell className="px-5 py-4">
-                          <div className="flex items-center gap-2">
-                            <Link href={`/news/${item.id}`}>
-                              <Button size="sm" variant="outline">
-                                View
-                              </Button>
-                            </Link>
-                            <Link href={`/news/${item.id}/edit`}>
-                              <Button size="sm" variant="outline">
-                                Edit
-                              </Button>
-                            </Link>
-                          </div>
+                        <TableCell className="px-2 py-3 overflow-visible">
+                          <TableRowActions
+                            editHref={`/news/${item.id}/edit`}
+                            viewHref={`/news/${item.id}`}
+                            onDelete={() => handleDeleteNews(item)}
+                            deleteDisabled={deletingId === item.id}
+                          />
                         </TableCell>
                       </TableRow>
                     ))

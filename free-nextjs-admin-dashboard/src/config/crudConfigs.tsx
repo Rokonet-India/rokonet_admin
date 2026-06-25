@@ -34,7 +34,7 @@ export const doctorConfig: CrudEntityConfig<Doctor> = {
       key: "phone",
       label: "Phone",
       type: "tel",
-      placeholder: "+91 98765 43210",
+      placeholder: "9876543210",
     },
     {
       key: "email",
@@ -73,7 +73,7 @@ export const mrConfig: CrudEntityConfig<MR> = {
     { key: "status", label: "Status" },
   ],
   fields: [
-    { key: "name", label: "Name", type: "text", placeholder: "Vikram Singh" },
+    { key: "name", label: "Name", type: "text", placeholder: "Enter Name" },
     {
       key: "employeeId",
       label: "Employee ID",
@@ -96,13 +96,13 @@ export const mrConfig: CrudEntityConfig<MR> = {
       key: "phone",
       label: "Phone",
       type: "tel",
-      placeholder: "+91 98111 22334",
+      placeholder: "Enter Phone Number",
     },
     {
       key: "email",
       label: "Email",
       type: "email",
-      placeholder: "mr@company.com",
+      placeholder: "Enter Email",
     },
     {
       key: "assignedDoctors",

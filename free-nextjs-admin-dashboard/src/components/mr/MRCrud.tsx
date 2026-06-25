@@ -1,6 +1,7 @@
 "use client";
 
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import TableRowActions from "@/components/common/TableRowActions";
 import Alert from "@/components/ui/alert/Alert";
 import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
@@ -12,7 +13,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { getAuthSession } from "@/services/authSession";
-import { MR, fetchMRsList, getMRImageUrl } from "@/services/mrsApi";
+import { MR, deleteMR, fetchMRsList, getMRImageUrl } from "@/services/mrsApi";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
@@ -29,6 +30,7 @@ export default function MRCrud() {
   const [mrs, setMRs] = useState<MR[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   const loadMRs = useCallback(async () => {
     const session = getAuthSession();
@@ -56,6 +58,36 @@ export default function MRCrud() {
   useEffect(() => {
     loadMRs();
   }, [loadMRs]);
+
+  const handleDeleteMR = async (mr: MR) => {
+    const confirmed = window.confirm(
+      `Delete MR "${mr.name}"? This action cannot be undone.`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    const session = getAuthSession();
+    const adminId = session?.userId;
+
+    if (!adminId) {
+      setError("Please sign in to delete MRs.");
+      return;
+    }
+
+    setDeletingId(mr.id);
+    setError("");
+
+    try {
+      await deleteMR({ admin_id: adminId, user_id: mr.id }, session.accessToken);
+      await loadMRs();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete MR.");
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -85,55 +117,55 @@ export default function MRCrud() {
           </div>
 
           <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-white/[0.05]">
-            <div className="max-w-full overflow-x-auto">
-              <Table>
+            <div className="w-full">
+              <Table className="table-fixed w-full">
                 <TableHeader className="border-b border-gray-100 dark:border-white/[0.05]">
                   <TableRow>
                     <TableCell
                       isHeader
-                      className="px-5 py-3 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
+                      className="w-[16%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
                     >
                       Name
                     </TableCell>
                     <TableCell
                       isHeader
-                      className="px-5 py-3 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
+                      className="w-[11%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
                     >
                       Mobile
                     </TableCell>
                     <TableCell
                       isHeader
-                      className="px-5 py-3 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
+                      className="w-[16%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
                     >
                       Email
                     </TableCell>
                     <TableCell
                       isHeader
-                      className="px-5 py-3 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
+                      className="w-[12%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
                     >
                       Designation
                     </TableCell>
                     <TableCell
                       isHeader
-                      className="px-5 py-3 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
+                      className="w-[12%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
                     >
                       Headquarters
                     </TableCell>
                     <TableCell
                       isHeader
-                      className="px-5 py-3 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
+                      className="w-[10%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
                     >
                       City
                     </TableCell>
                     <TableCell
                       isHeader
-                      className="px-5 py-3 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
+                      className="w-[8%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
                     >
                       Status
                     </TableCell>
                     <TableCell
                       isHeader
-                      className="px-5 py-3 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
+                      className="w-[14%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
                     >
                       Actions
                     </TableCell>
@@ -164,56 +196,68 @@ export default function MRCrud() {
 
                       return (
                         <TableRow key={mr.id}>
-                          <TableCell className="px-5 py-4 text-start text-theme-sm text-gray-700 dark:text-gray-300">
-                            <div className="flex items-center gap-3">
+                          <TableCell className="px-2 py-3 text-start text-theme-sm text-gray-700 dark:text-gray-300">
+                            <div className="flex min-w-0 items-center gap-2">
                               {imageUrl ? (
                                 <Image
                                   src={imageUrl}
                                   alt={mr.name}
-                                  width={36}
-                                  height={36}
-                                  className="h-9 w-9 rounded-full object-cover"
+                                  width={32}
+                                  height={32}
+                                  className="h-8 w-8 shrink-0 rounded-full object-cover"
                                   unoptimized
                                 />
                               ) : (
-                                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-xs font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-400">
+                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-400">
                                   {mr.name.charAt(0).toUpperCase()}
                                 </div>
                               )}
-                              <span>{mr.name}</span>
+                              <span className="truncate" title={mr.name}>
+                                {mr.name}
+                              </span>
                             </div>
                           </TableCell>
-                          <TableCell className="px-5 py-4 text-start text-theme-sm text-gray-700 dark:text-gray-300">
-                            {mr.mobile}
+                          <TableCell className="px-2 py-3 text-start text-theme-sm text-gray-700 dark:text-gray-300">
+                            <span className="truncate block" title={mr.mobile}>
+                              {mr.mobile}
+                            </span>
                           </TableCell>
-                          <TableCell className="px-5 py-4 text-start text-theme-sm text-gray-700 dark:text-gray-300">
-                            {mr.email ?? "-"}
+                          <TableCell className="px-2 py-3 text-start text-theme-sm text-gray-700 dark:text-gray-300">
+                            <span className="truncate block" title={mr.email ?? "-"}>
+                              {mr.email ?? "-"}
+                            </span>
                           </TableCell>
-                          <TableCell className="px-5 py-4 text-start text-theme-sm text-gray-700 dark:text-gray-300">
-                            {mr.designation ?? "-"}
+                          <TableCell className="px-2 py-3 text-start text-theme-sm text-gray-700 dark:text-gray-300">
+                            <span
+                              className="truncate block"
+                              title={mr.designation ?? "-"}
+                            >
+                              {mr.designation ?? "-"}
+                            </span>
                           </TableCell>
-                          <TableCell className="px-5 py-4 text-start text-theme-sm text-gray-700 dark:text-gray-300">
-                            {mr.headquarters ?? "-"}
+                          <TableCell className="px-2 py-3 text-start text-theme-sm text-gray-700 dark:text-gray-300">
+                            <span
+                              className="truncate block"
+                              title={mr.headquarters ?? "-"}
+                            >
+                              {mr.headquarters ?? "-"}
+                            </span>
                           </TableCell>
-                          <TableCell className="px-5 py-4 text-start text-theme-sm text-gray-700 dark:text-gray-300">
-                            {mr.city ?? "-"}
+                          <TableCell className="px-2 py-3 text-start text-theme-sm text-gray-700 dark:text-gray-300">
+                            <span className="truncate block" title={mr.city ?? "-"}>
+                              {mr.city ?? "-"}
+                            </span>
                           </TableCell>
-                          <TableCell className="px-5 py-4">
+                          <TableCell className="px-2 py-3">
                             <StatusBadge isActive={mr.is_active} />
                           </TableCell>
-                          <TableCell className="px-5 py-4">
-                            <div className="flex items-center gap-2">
-                              <Link href={`/mr/${mr.id}`}>
-                                <Button size="sm" variant="outline">
-                                  View
-                                </Button>
-                              </Link>
-                              <Link href={`/mr/${mr.id}/edit`}>
-                                <Button size="sm" variant="outline">
-                                  Edit
-                                </Button>
-                              </Link>
-                            </div>
+                          <TableCell className="px-2 py-3 overflow-visible">
+                            <TableRowActions
+                              editHref={`/mr/${mr.id}/edit`}
+                              viewHref={`/mr/${mr.id}`}
+                              onDelete={() => handleDeleteMR(mr)}
+                              deleteDisabled={deletingId === mr.id}
+                            />
                           </TableCell>
                         </TableRow>
                       );

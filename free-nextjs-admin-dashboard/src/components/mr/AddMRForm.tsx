@@ -7,6 +7,7 @@ import Alert from "@/components/ui/alert/Alert";
 import Button from "@/components/ui/button/Button";
 import { getAuthSession } from "@/services/authSession";
 import { createMR } from "@/services/mrsApi";
+import { isValidPhone, PHONE_ERROR_MESSAGE } from "@/lib/phoneValidation";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { FormEvent, useState } from "react";
@@ -27,6 +28,11 @@ export default function AddMRForm() {
 
     if (!name.trim() || !mobile.trim() || !email.trim()) {
       setError("Please fill in name, mobile, and email.");
+      return;
+    }
+
+    if (!isValidPhone(mobile.trim())) {
+      setError(PHONE_ERROR_MESSAGE);
       return;
     }
 

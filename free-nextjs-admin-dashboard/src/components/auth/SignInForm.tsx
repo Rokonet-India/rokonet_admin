@@ -7,6 +7,7 @@ import Button from "@/components/ui/button/Button";
 import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "@/icons";
 import { loginUser } from "@/services/authApi";
 import { saveAuthSession } from "@/services/authSession";
+import { isValidPhone, PHONE_ERROR_MESSAGE } from "@/lib/phoneValidation";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { FormEvent, useEffect, useState } from "react";
@@ -34,6 +35,11 @@ export default function SignInForm() {
 
     if (!mobile.trim() || !pin.trim()) {
       setError("Please enter your mobile number and PIN.");
+      return;
+    }
+
+    if (!isValidPhone(mobile.trim())) {
+      setError(PHONE_ERROR_MESSAGE);
       return;
     }
 

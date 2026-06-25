@@ -163,6 +163,35 @@ export async function updateDoctor(
   return data;
 }
 
+export interface DeleteDoctorPayload {
+  admin_id: number;
+  user_id: number;
+}
+
+export interface DeleteDoctorResponse {
+  status: string;
+  message?: string;
+}
+
+export async function deleteDoctor(
+  payload: DeleteDoctorPayload,
+  _accessToken?: string
+): Promise<DeleteDoctorResponse> {
+  const { response, data } = await authFetchJson<DeleteDoctorResponse>(
+    `${API_BASE_URL}${apiEndpoints.admin.doctorsDelete}`,
+    {
+      method: "DELETE",
+      body: JSON.stringify(payload),
+    }
+  );
+
+  if (!response.ok || data.status !== "success") {
+    throw new Error(data.message || "Failed to delete doctor");
+  }
+
+  return data;
+}
+
 export function getDoctorImageUrl(profilePicture: string | null): string | null {
   if (!profilePicture) {
     return null;

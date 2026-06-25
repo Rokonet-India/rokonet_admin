@@ -2,6 +2,7 @@
 
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import Label from "@/components/form/Label";
+import DatePicker from "@/components/form/date-picker";
 import Input from "@/components/form/input/InputField";
 import TextArea from "@/components/form/input/TextArea";
 import Select from "@/components/form/Select";
@@ -13,6 +14,8 @@ import {
   fetchDoctorView,
   updateDoctor,
 } from "@/services/doctorsApi";
+import { isValidPhone, normalizePhoneValue, PHONE_ERROR_MESSAGE } from "@/lib/phoneValidation";
+import { getBloodGroupSelectOptions } from "@/lib/bloodGroupOptions";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { FormEvent, useEffect, useState } from "react";
@@ -61,7 +64,7 @@ export default function EditDoctorForm({ doctorId }: EditDoctorFormProps) {
 
         setDoctor(data);
         setName(data.name);
-        setMobile(data.mobile);
+        setMobile(normalizePhoneValue(data.mobile));
         setEmail(data.email || "");
         setHeadquarters(data.headquarters || "");
         setDob(data.dob || "");
@@ -106,6 +109,11 @@ export default function EditDoctorForm({ doctorId }: EditDoctorFormProps) {
 
     if (!name.trim() || !mobile.trim() || !email.trim()) {
       setError("Please fill in name, mobile, and email.");
+      return;
+    }
+
+    if (!isValidPhone(mobile.trim())) {
+      setError(PHONE_ERROR_MESSAGE);
       return;
     }
 
@@ -249,19 +257,22 @@ export default function EditDoctorForm({ doctorId }: EditDoctorFormProps) {
             </div>
             <div>
               <Label>Date of Birth</Label>
-              <Input
-                type="date"
+              <DatePicker
+                id={`doctor-dob-${doctorId}`}
                 value={dob}
-                onChange={(event) => setDob(event.target.value)}
+                onValueChange={setDob}
+                placeholder="Select date of birth"
+                disableFuture
               />
             </div>
             <div>
               <Label>Blood Group</Label>
-              <Input
-                type="text"
-                placeholder="A+"
-                value={bloodGroup}
-                onChange={(event) => setBloodGroup(event.target.value)}
+              <Select
+                key={`blood-group-${bloodGroup}`}
+                options={getBloodGroupSelectOptions(bloodGroup)}
+                placeholder="Select blood group"
+                defaultValue={bloodGroup}
+                onChange={setBloodGroup}
               />
             </div>
             <div>
