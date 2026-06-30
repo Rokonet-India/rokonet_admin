@@ -177,12 +177,13 @@ export async function deleteDoctor(
   payload: DeleteDoctorPayload,
   _accessToken?: string
 ): Promise<DeleteDoctorResponse> {
+  const url = new URL(`${API_BASE_URL}${apiEndpoints.admin.doctorsDelete}`);
+  url.searchParams.set("admin_id", String(payload.admin_id));
+  url.searchParams.set("user_id", String(payload.user_id));
+
   const { response, data } = await authFetchJson<DeleteDoctorResponse>(
-    `${API_BASE_URL}${apiEndpoints.admin.doctorsDelete}`,
-    {
-      method: "DELETE",
-      body: JSON.stringify(payload),
-    }
+    url.toString(),
+    { method: "DELETE" }
   );
 
   if (!response.ok || data.status !== "success") {

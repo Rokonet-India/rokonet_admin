@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 import { CrudEntityConfig } from "@/components/crud/types";
 import Button from "@/components/ui/button/Button";
 import Badge from "@/components/ui/badge/Badge";
@@ -24,15 +25,15 @@ export default function CrudManager<T extends { id: number }>({
 }: CrudManagerProps<T>) {
   const { getItems, deleteItem } = useCrudData();
   const items = getItems(config.key) as unknown as T[];
+  const [itemToDelete, setItemToDelete] = useState<T | null>(null);
 
-  const handleDelete = (item: T) => {
-    const confirmed = window.confirm(
-      `Delete ${config.entityName} "${config.getRecordLabel(item)}"?`
-    );
-
-    if (confirmed) {
-      deleteItem(config.key, item.id);
+  const handleConfirmDelete = () => {
+    if (!itemToDelete) {
+      return;
     }
+
+    deleteItem(config.key, itemToDelete.id);
+    setItemToDelete(null);
   };
 
   const renderStatusBadge = (value: unknown) => {
@@ -133,7 +134,7 @@ export default function CrudManager<T extends { id: number }>({
                             <Button
                               size="sm"
                               variant="outline"
-                              onClick={() => handleDelete(item)}
+                              onClick={() => setItemToDelete(item)}
                             >
                               Delete
                             </Button>
@@ -148,6 +149,21 @@ export default function CrudManager<T extends { id: number }>({
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={Boolean(itemToDelete)}
+        title="Are You Sure You Want to Delete?"
+        message={
+          itemToDelete
+            ? `This will permanently delete "${config.getRecordLabel(itemToDelete)}".`
+            : undefined
+        }
+        cancelText="Cancel"
+        confirmText="Delete"
+        variant="danger"
+        onCancel={() => setItemToDelete(null)}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }

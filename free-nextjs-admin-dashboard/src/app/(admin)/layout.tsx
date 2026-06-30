@@ -1,5 +1,6 @@
 "use client";
 
+import AuthGuard from "@/components/auth/AuthGuard";
 import { CrudDataProvider } from "@/context/CrudDataContext";
 import { useSidebar } from "@/context/SidebarContext";
 import AppHeader from "@/layout/AppHeader";
@@ -22,21 +23,23 @@ export default function AdminLayout({
     : "lg:pl-[72px]";
 
   return (
-    <CrudDataProvider>
-      <div className="min-h-screen overflow-x-hidden">
-      {/* Sidebar and Backdrop */}
-      <AppSidebar />
-      <Backdrop />
-      {/* Main Content Area */}
-      <div
-        className={`min-w-0 w-full transition-all duration-300 ease-in-out ${mainContentOffset}`}
-      >
-        {/* Header */}
-        <AppHeader />
-        {/* Page Content */}
-        <div className="p-4 mx-auto w-full max-w-full md:p-6">{children}</div>
-      </div>
-      </div>
-    </CrudDataProvider>
+    <AuthGuard>
+      <CrudDataProvider>
+        <div className="min-h-screen overflow-x-hidden">
+        {/* Sidebar and Backdrop */}
+        <AppSidebar />
+        <Backdrop />
+        {/* Main Content Area */}
+        <div
+          className={`min-w-0 w-full transition-all duration-300 ease-in-out ${mainContentOffset}`}
+        >
+          {/* Header */}
+          <AppHeader />
+          {/* Page Content */}
+          <div className="p-4 mx-auto w-full max-w-full md:p-6">{children}</div>
+        </div>
+        </div>
+      </CrudDataProvider>
+    </AuthGuard>
   );
 }

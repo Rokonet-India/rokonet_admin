@@ -1,6 +1,7 @@
 "use client";
 
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 import TableRowActions from "@/components/common/TableRowActions";
 import Alert from "@/components/ui/alert/Alert";
 import Badge from "@/components/ui/badge/Badge";
@@ -31,6 +32,7 @@ export default function MRCrud() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [mrToDelete, setMrToDelete] = useState<MR | null>(null);
 
   const loadMRs = useCallback(async () => {
     const session = getAuthSession();
@@ -59,20 +61,18 @@ export default function MRCrud() {
     loadMRs();
   }, [loadMRs]);
 
-  const handleDeleteMR = async (mr: MR) => {
-    const confirmed = window.confirm(
-      `Delete MR "${mr.name}"? This action cannot be undone.`
-    );
-
-    if (!confirmed) {
+  const handleDeleteMR = async () => {
+    if (!mrToDelete) {
       return;
     }
 
+    const mr = mrToDelete;
     const session = getAuthSession();
     const adminId = session?.userId;
 
     if (!adminId) {
       setError("Please sign in to delete MRs.");
+      setMrToDelete(null);
       return;
     }
 
@@ -81,6 +81,7 @@ export default function MRCrud() {
 
     try {
       await deleteMR({ admin_id: adminId, user_id: mr.id }, session.accessToken);
+      setMrToDelete(null);
       await loadMRs();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete MR.");
@@ -255,7 +256,7 @@ export default function MRCrud() {
                             <TableRowActions
                               editHref={`/mr/${mr.id}/edit`}
                               viewHref={`/mr/${mr.id}`}
-                              onDelete={() => handleDeleteMR(mr)}
+                              onDelete={() => setMrToDelete(mr)}
                               deleteDisabled={deletingId === mr.id}
                             />
                           </TableCell>
@@ -269,6 +270,22 @@ export default function MRCrud() {
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={Boolean(mrToDelete)}
+        title="Are You Sure You Want to Delete?"
+        message={
+          mrToDelete
+            ? `This will permanently delete "${mrToDelete.name}".`
+            : undefined
+        }
+        cancelText="Cancel"
+        confirmText="Delete"
+        variant="danger"
+        onCancel={() => setMrToDelete(null)}
+        onConfirm={handleDeleteMR}
+        isConfirmLoading={deletingId !== null}
+      />
     </div>
   );
 }

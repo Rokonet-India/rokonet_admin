@@ -1,6 +1,7 @@
 "use client";
 
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 import TableRowActions from "@/components/common/TableRowActions";
 import Select from "@/components/form/Select";
 import Alert from "@/components/ui/alert/Alert";
@@ -36,6 +37,7 @@ export default function NewsCrud() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [newsToDelete, setNewsToDelete] = useState<NewsItem | null>(null);
 
   const loadNews = useCallback(async () => {
     const session = getAuthSession();
@@ -76,20 +78,18 @@ export default function NewsCrud() {
     setPage(1);
   };
 
-  const handleDeleteNews = async (item: NewsItem) => {
-    const confirmed = window.confirm(
-      `Delete news "${item.title}"? This action cannot be undone.`
-    );
-
-    if (!confirmed) {
+  const handleDeleteNews = async () => {
+    if (!newsToDelete) {
       return;
     }
 
+    const item = newsToDelete;
     const session = getAuthSession();
     const adminId = session?.userId;
 
     if (!adminId) {
       setError("Please sign in to delete news.");
+      setNewsToDelete(null);
       return;
     }
 
@@ -98,6 +98,7 @@ export default function NewsCrud() {
 
     try {
       await deleteNews({ admin_id: adminId, news_id: item.id });
+      setNewsToDelete(null);
       await loadNews();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete news.");
@@ -236,7 +237,7 @@ export default function NewsCrud() {
                           <TableRowActions
                             editHref={`/news/${item.id}/edit`}
                             viewHref={`/news/${item.id}`}
-                            onDelete={() => handleDeleteNews(item)}
+                            onDelete={() => setNewsToDelete(item)}
                             deleteDisabled={deletingId === item.id}
                           />
                         </TableCell>
@@ -275,6 +276,22 @@ export default function NewsCrud() {
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={Boolean(newsToDelete)}
+        title="Are You Sure You Want to Delete?"
+        message={
+          newsToDelete
+            ? `This will permanently delete "${newsToDelete.title}".`
+            : undefined
+        }
+        cancelText="Cancel"
+        confirmText="Delete"
+        variant="danger"
+        onCancel={() => setNewsToDelete(null)}
+        onConfirm={handleDeleteNews}
+        isConfirmLoading={deletingId !== null}
+      />
     </div>
   );
 }

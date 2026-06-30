@@ -1,5 +1,6 @@
 "use client";
 
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 import { Dropdown } from "@/components/ui/dropdown/Dropdown";
 import { DropdownItem } from "@/components/ui/dropdown/DropdownItem";
 import UserAvatar from "@/components/common/UserAvatar";
@@ -15,6 +16,7 @@ export default function UserDropdown() {
   const [user, setUser] = useState<AdminUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [showSignOutConfirm, setShowSignOutConfirm] = useState(false);
 
   useEffect(() => {
     const session = getAuthSession();
@@ -80,7 +82,6 @@ export default function UserDropdown() {
   }
 
   const handleLogout = async () => {
-    closeDropdown();
     setIsLoggingOut(true);
 
     const session = getAuthSession();
@@ -94,8 +95,14 @@ export default function UserDropdown() {
     } finally {
       clearAuthSession();
       setIsLoggingOut(false);
+      setShowSignOutConfirm(false);
       router.push("/signin");
     }
+  };
+
+  const openSignOutConfirm = () => {
+    closeDropdown();
+    setShowSignOutConfirm(true);
   };
 
   const displayName = isLoading ? "..." : user?.name || "Admin";
@@ -187,7 +194,7 @@ export default function UserDropdown() {
 
         <button
           type="button"
-          onClick={handleLogout}
+          onClick={openSignOutConfirm}
           disabled={isLoggingOut}
           className="mt-3 flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-gray-700 group text-theme-sm hover:bg-gray-100 hover:text-gray-700 disabled:opacity-60 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-300"
         >
@@ -209,6 +216,17 @@ export default function UserDropdown() {
           {isLoggingOut ? "Signing out..." : "Sign out"}
         </button>
       </Dropdown>
+
+      <ConfirmDialog
+        isOpen={showSignOutConfirm}
+        title="Are You Sure You Want to Sign Out?"
+        cancelText="Cancel"
+        confirmText="Sign Out"
+        variant="danger"
+        onCancel={() => setShowSignOutConfirm(false)}
+        onConfirm={handleLogout}
+        isConfirmLoading={isLoggingOut}
+      />
     </div>
   );
 }

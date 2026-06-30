@@ -1,6 +1,7 @@
 "use client";
 
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import ConfirmDialog from "@/components/common/ConfirmDialog";
 import TableRowActions from "@/components/common/TableRowActions";
 import Alert from "@/components/ui/alert/Alert";
 import Badge from "@/components/ui/badge/Badge";
@@ -37,6 +38,7 @@ export default function DoctorCrud() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [doctorToDelete, setDoctorToDelete] = useState<Doctor | null>(null);
 
   const loadDoctors = useCallback(async () => {
     const session = getAuthSession();
@@ -68,20 +70,18 @@ export default function DoctorCrud() {
     loadDoctors();
   }, [loadDoctors]);
 
-  const handleDeleteDoctor = async (doctor: Doctor) => {
-    const confirmed = window.confirm(
-      `Delete doctor "${doctor.name}"? This action cannot be undone.`
-    );
-
-    if (!confirmed) {
+  const handleDeleteDoctor = async () => {
+    if (!doctorToDelete) {
       return;
     }
 
+    const doctor = doctorToDelete;
     const session = getAuthSession();
     const adminId = session?.userId;
 
     if (!adminId) {
       setError("Please sign in to delete doctors.");
+      setDoctorToDelete(null);
       return;
     }
 
@@ -93,6 +93,7 @@ export default function DoctorCrud() {
         { admin_id: adminId, user_id: doctor.id },
         session.accessToken
       );
+      setDoctorToDelete(null);
       await loadDoctors();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete doctor.");
@@ -271,7 +272,7 @@ export default function DoctorCrud() {
                             <TableRowActions
                               editHref={`/doctor/${doctor.id}/edit`}
                               viewHref={`/doctor/${doctor.id}`}
-                              onDelete={() => handleDeleteDoctor(doctor)}
+                              onDelete={() => setDoctorToDelete(doctor)}
                               deleteDisabled={deletingId === doctor.id}
                             />
                           </TableCell>
@@ -285,6 +286,22 @@ export default function DoctorCrud() {
           </div>
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={Boolean(doctorToDelete)}
+        title="Are You Sure You Want to Delete?"
+        message={
+          doctorToDelete
+            ? `This will permanently delete "${doctorToDelete.name}".`
+            : undefined
+        }
+        cancelText="Cancel"
+        confirmText="Delete"
+        variant="danger"
+        onCancel={() => setDoctorToDelete(null)}
+        onConfirm={handleDeleteDoctor}
+        isConfirmLoading={deletingId !== null}
+      />
     </div>
   );
 }

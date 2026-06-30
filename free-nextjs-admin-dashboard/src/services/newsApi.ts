@@ -216,12 +216,13 @@ export interface DeleteNewsResponse {
 export async function deleteNews(
   payload: DeleteNewsPayload
 ): Promise<DeleteNewsResponse> {
+  const url = new URL(`${API_BASE_URL}${apiEndpoints.admin.newsDelete}`);
+  url.searchParams.set("admin_id", String(payload.admin_id));
+  url.searchParams.set("news_id", String(payload.news_id));
+
   const { response, data } = await authFetchJson<DeleteNewsResponse>(
-    `${API_BASE_URL}${apiEndpoints.admin.newsDelete}`,
-    {
-      method: "DELETE",
-      body: JSON.stringify(payload),
-    }
+    url.toString(),
+    { method: "DELETE" }
   );
 
   if (!response.ok || data.status !== "success") {

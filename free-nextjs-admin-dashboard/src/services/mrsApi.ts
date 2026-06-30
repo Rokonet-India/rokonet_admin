@@ -174,12 +174,13 @@ export async function deleteMR(
   payload: DeleteMRPayload,
   _accessToken?: string
 ): Promise<DeleteMRResponse> {
+  const url = new URL(`${API_BASE_URL}${apiEndpoints.admin.mrsDelete}`);
+  url.searchParams.set("admin_id", String(payload.admin_id));
+  url.searchParams.set("user_id", String(payload.user_id));
+
   const { response, data } = await authFetchJson<DeleteMRResponse>(
-    `${API_BASE_URL}${apiEndpoints.admin.mrsDelete}`,
-    {
-      method: "DELETE",
-      body: JSON.stringify(payload),
-    }
+    url.toString(),
+    { method: "DELETE" }
   );
 
   if (!response.ok || data.status !== "success") {
