@@ -1,3 +1,4 @@
+import type { ActiveSession } from "@/types/activeSession";
 import { API_BASE_URL, apiEndpoints } from "@/config/apiConfig";
 import { authFetchJson } from "@/services/apiClient";
 
@@ -19,6 +20,9 @@ export interface MR {
   is_active: number;
   created_on: string | null;
   updated_on: string | null;
+  connected_doctors_count?: number;
+  connected_mr_count?: number;
+  last_login?: string | null;
 }
 
 export interface MRsListResponse {
@@ -39,15 +43,7 @@ export interface CreateMRResponse extends MR {
   message?: string;
 }
 
-export interface ActiveSession {
-  refresh_token_id: number;
-  device_id: string;
-  device_name: string;
-  login_time: string;
-  elapsed_seconds: number;
-  elapsed: string;
-  expires_at: string;
-}
+export type { ActiveSession } from "@/types/activeSession";
 
 export interface MRViewResponse extends MR {
   status: string;

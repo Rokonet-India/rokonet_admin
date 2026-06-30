@@ -1,16 +1,16 @@
 "use client";
 
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import AdminListPageLayout, {
+  filterSelectClass,
+} from "@/components/common/AdminListPageLayout";
+import AdminListPagination from "@/components/common/AdminListPagination";
+import AdminListTable from "@/components/common/AdminListTable";
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 import TableRowActions from "@/components/common/TableRowActions";
 import Alert from "@/components/ui/alert/Alert";
 import Badge from "@/components/ui/badge/Badge";
-import Button from "@/components/ui/button/Button";
 import {
-  Table,
-  TableBody,
   TableCell,
-  TableHeader,
   TableRow,
 } from "@/components/ui/table";
 import { getAuthSession } from "@/services/authSession";
@@ -21,15 +21,85 @@ import {
   getDoctorImageUrl,
 } from "@/services/doctorsApi";
 import Image from "next/image";
-import Link from "next/link";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 
-function StatusBadge({ isActive }: { isActive: number }) {
+type DoctorSortKey =
+  | "name"
+  | "mobile"
+  | "designation"
+  | "city"
+  | "connected_dr"
+  | "connected_mr"
+  | "last_login"
+  | "status";
+
+const cellClass =
+  "px-4 py-3 text-center text-sm text-gray-700 dark:text-gray-300";
+
+function StatusBadge({
+  isActive,
+  onClick,
+}: {
+  isActive: number;
+  onClick: () => void;
+}) {
+  const isActiveStatus = isActive === 1;
+
   return (
-    <Badge size="sm" color={isActive === 1 ? "success" : "error"}>
-      {isActive === 1 ? "Active" : "Inactive"}
-    </Badge>
+    <button
+      type="button"
+      onClick={onClick}
+      className="cursor-pointer transition hover:opacity-80"
+      title={`Filter by ${isActiveStatus ? "Active" : "Inactive"}`}
+    >
+      <Badge size="sm" color={isActiveStatus ? "success" : "error"}>
+        {isActiveStatus ? "Active" : "Inactive"}
+      </Badge>
+    </button>
   );
+}
+
+function compareValues(
+  aValue: string | number | null | undefined,
+  bValue: string | number | null | undefined,
+  direction: "asc" | "desc"
+) {
+  const a = aValue ?? "";
+  const b = bValue ?? "";
+
+  if (typeof a === "number" && typeof b === "number") {
+    return direction === "asc" ? a - b : b - a;
+  }
+
+  const result = String(a).localeCompare(String(b), undefined, {
+    numeric: true,
+    sensitivity: "base",
+  });
+
+  return direction === "asc" ? result : -result;
+}
+
+function getDoctorSortValue(doctor: Doctor, key: DoctorSortKey) {
+  switch (key) {
+    case "name":
+      return doctor.name;
+    case "mobile":
+      return doctor.mobile;
+    case "designation":
+      return doctor.designation ?? "";
+    case "city":
+      return doctor.city ?? "";
+    case "connected_dr":
+      return doctor.connected_doctors_count ?? 0;
+    case "connected_mr":
+      return doctor.connected_mr_count ?? 0;
+    case "last_login":
+      return doctor.last_login ?? "";
+    case "status":
+      return doctor.is_active;
+    default:
+      return "";
+  }
 }
 
 export default function DoctorCrud() {
@@ -39,6 +109,14 @@ export default function DoctorCrud() {
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [doctorToDelete, setDoctorToDelete] = useState<Doctor | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [cityFilter, setCityFilter] = useState("all");
+  const [designationFilter, setDesignationFilter] = useState("all");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const [sortKey, setSortKey] = useState<DoctorSortKey>("name");
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
 
   const loadDoctors = useCallback(async () => {
     const session = getAuthSession();
@@ -69,6 +147,100 @@ export default function DoctorCrud() {
   useEffect(() => {
     loadDoctors();
   }, [loadDoctors]);
+
+  const cityOptions = useMemo(() => {
+    const cities = doctors
+      .map((doctor) => doctor.city?.trim())
+      .filter((city): city is string => Boolean(city));
+
+    return Array.from(new Set(cities)).sort((a, b) => a.localeCompare(b));
+  }, [doctors]);
+
+  const designationOptions = useMemo(() => {
+    const designations = doctors
+      .map((doctor) => doctor.designation?.trim())
+      .filter((designation): designation is string => Boolean(designation));
+
+    return Array.from(new Set(designations)).sort((a, b) => a.localeCompare(b));
+  }, [doctors]);
+
+  const activeCount = doctors.filter((doctor) => doctor.is_active === 1).length;
+  const inactiveCount = doctors.length - activeCount;
+
+  const filteredDoctors = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+
+    return doctors.filter((doctor) => {
+      const matchesSearch =
+        !query ||
+        [
+          doctor.name,
+          doctor.mobile,
+          doctor.email,
+          doctor.city,
+          doctor.clinic_name,
+          doctor.designation,
+        ].some((field) => field?.toLowerCase().includes(query));
+
+      const matchesStatus =
+        statusFilter === "all" ||
+        (statusFilter === "active" && doctor.is_active === 1) ||
+        (statusFilter === "inactive" && doctor.is_active !== 1);
+
+      const matchesCity =
+        cityFilter === "all" ||
+        doctor.city?.trim().toLowerCase() === cityFilter.toLowerCase();
+
+      const matchesDesignation =
+        designationFilter === "all" ||
+        doctor.designation?.trim().toLowerCase() ===
+          designationFilter.toLowerCase();
+
+      return (
+        matchesSearch && matchesStatus && matchesCity && matchesDesignation
+      );
+    });
+  }, [doctors, searchQuery, statusFilter, cityFilter, designationFilter]);
+
+  const sortedDoctors = useMemo(() => {
+    const sorted = [...filteredDoctors];
+
+    sorted.sort((a, b) =>
+      compareValues(
+        getDoctorSortValue(a, sortKey),
+        getDoctorSortValue(b, sortKey),
+        sortDirection
+      )
+    );
+
+    return sorted;
+  }, [filteredDoctors, sortKey, sortDirection]);
+
+  const paginatedDoctors = useMemo(() => {
+    const start = (page - 1) * pageSize;
+    return sortedDoctors.slice(start, start + pageSize);
+  }, [sortedDoctors, page, pageSize]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [searchQuery, statusFilter, cityFilter, designationFilter, pageSize]);
+
+  const handleSort = (key: string) => {
+    const nextKey = key as DoctorSortKey;
+
+    if (sortKey === nextKey) {
+      setSortDirection((current) => (current === "asc" ? "desc" : "asc"));
+      return;
+    }
+
+    setSortKey(nextKey);
+    setSortDirection("asc");
+  };
+
+  const handleStatusClick = (isActive: number) => {
+    const target = isActive === 1 ? "active" : "inactive";
+    setStatusFilter((current) => (current === target ? "all" : target));
+  };
 
   const handleDeleteDoctor = async () => {
     if (!doctorToDelete) {
@@ -103,189 +275,169 @@ export default function DoctorCrud() {
   };
 
   return (
-    <div className="space-y-6">
-      <PageBreadcrumb pageTitle="Doctor" showTitle={false} />
-
-      <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
-        <div className="flex items-center justify-center px-6 py-5">
-          <h2 className="w-full text-center text-xl font-semibold text-gray-800 dark:text-white/90">
-            Doctor
-          </h2>
-        </div>
-
-        <div className="space-y-6 border-t border-gray-100 p-4 dark:border-gray-800 sm:p-6">
-          {error && (
+    <>
+      <AdminListPageLayout
+        pageTitle="Doctor"
+        createHref="/doctor/add"
+        createLabel="Create Doctor"
+        onRefresh={loadDoctors}
+        isLoading={isLoading}
+        total={total}
+        activeCount={activeCount}
+        inactiveCount={inactiveCount}
+        searchValue={searchQuery}
+        onSearchChange={setSearchQuery}
+        statusFilter={statusFilter}
+        onStatusFilterChange={setStatusFilter}
+        toolbarExtra={
+          <>
+            <select
+              value={cityFilter}
+              onChange={(event) => setCityFilter(event.target.value)}
+              className={filterSelectClass}
+            >
+              <option value="all">All Cities</option>
+              {cityOptions.map((city) => (
+                <option key={city} value={city}>
+                  {city}
+                </option>
+              ))}
+            </select>
+            <select
+              value={designationFilter}
+              onChange={(event) => setDesignationFilter(event.target.value)}
+              className={filterSelectClass}
+            >
+              <option value="all">All Designations</option>
+              {designationOptions.map((designation) => (
+                <option key={designation} value={designation}>
+                  {designation}
+                </option>
+              ))}
+            </select>
+          </>
+        }
+        error={
+          error ? (
             <Alert variant="error" title="Unable to load doctors" message={error} />
-          )}
+          ) : undefined
+        }
+        footer={
+          <AdminListPagination
+            page={page}
+            pageSize={pageSize}
+            totalItems={sortedDoctors.length}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+            isLoading={isLoading}
+          />
+        }
+      >
+        <AdminListTable
+          columns={[
+            { key: "sr_no", label: "Sr. No", align: "center" },
+            { key: "name", label: "Name", sortable: true, align: "center" },
+            { key: "mobile", label: "Mobile", sortable: true, align: "center" },
+            {
+              key: "designation",
+              label: "Designation",
+              sortable: true,
+              align: "center",
+            },
+            { key: "city", label: "City", sortable: true, align: "center" },
+            {
+              key: "connected_dr",
+              label: "Connected DR",
+              sortable: true,
+              align: "center",
+            },
+            {
+              key: "connected_mr",
+              label: "Connected MR",
+              sortable: true,
+              align: "center",
+            },
+            {
+              key: "last_login",
+              label: "Last Login",
+              sortable: true,
+              align: "center",
+            },
+            { key: "status", label: "Status", sortable: true, align: "center" },
+            { key: "actions", label: "Actions", align: "center" },
+          ]}
+          colSpan={10}
+          isLoading={isLoading}
+          isEmpty={!isLoading && sortedDoctors.length === 0}
+          loadingMessage="Loading doctors..."
+          emptyMessage="No doctors found."
+          sortKey={sortKey}
+          sortDirection={sortDirection}
+          onSort={handleSort}
+        >
+          {paginatedDoctors.map((doctor, index) => {
+            const imageUrl = getDoctorImageUrl(doctor.profile_picture);
+            const serialNumber = (page - 1) * pageSize + index + 1;
 
-          <div className="flex items-center justify-between gap-4">
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              {isLoading
-                ? "Loading doctors..."
-                : `${total} doctor${total === 1 ? "" : "s"} listed`}
-            </p>
-            <Link href="/doctor/add">
-              <Button size="sm">Add Doctor</Button>
-            </Link>
-          </div>
-
-          <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-white/[0.05]">
-            <div className="w-full">
-              <Table className="table-fixed w-full">
-                <TableHeader className="border-b border-gray-100 dark:border-white/[0.05]">
-                  <TableRow>
-                    <TableCell
-                      isHeader
-                      className="w-[16%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
-                    >
-                      Name
-                    </TableCell>
-                    <TableCell
-                      isHeader
-                      className="w-[11%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
-                    >
-                      Mobile
-                    </TableCell>
-                    <TableCell
-                      isHeader
-                      className="w-[16%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
-                    >
-                      Email
-                    </TableCell>
-                    <TableCell
-                      isHeader
-                      className="w-[12%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
-                    >
-                      Designation
-                    </TableCell>
-                    <TableCell
-                      isHeader
-                      className="w-[12%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
-                    >
-                      Clinic
-                    </TableCell>
-                    <TableCell
-                      isHeader
-                      className="w-[10%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
-                    >
-                      City
-                    </TableCell>
-                    <TableCell
-                      isHeader
-                      className="w-[8%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
-                    >
-                      Status
-                    </TableCell>
-                    <TableCell
-                      isHeader
-                      className="w-[14%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
-                    >
-                      Actions
-                    </TableCell>
-                  </TableRow>
-                </TableHeader>
-                <TableBody className="divide-y divide-gray-100 dark:divide-white/[0.05]">
-                  {isLoading ? (
-                    <TableRow>
-                      <TableCell
-                        colSpan={8}
-                        className="px-5 py-8 text-center text-sm text-gray-500 dark:text-gray-400"
-                      >
-                        Loading doctors...
-                      </TableCell>
-                    </TableRow>
-                  ) : doctors.length === 0 ? (
-                    <TableRow>
-                      <TableCell
-                        colSpan={8}
-                        className="px-5 py-8 text-center text-sm text-gray-500 dark:text-gray-400"
-                      >
-                        No doctors found. Click &quot;Add Doctor&quot; to create
-                        one.
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    doctors.map((doctor) => {
-                      const imageUrl = getDoctorImageUrl(doctor.profile_picture);
-
-                      return (
-                        <TableRow key={doctor.id}>
-                          <TableCell className="px-2 py-3 text-start text-theme-sm text-gray-700 dark:text-gray-300">
-                            <div className="flex min-w-0 items-center gap-2">
-                              {imageUrl ? (
-                                <Image
-                                  src={imageUrl}
-                                  alt={doctor.name}
-                                  width={32}
-                                  height={32}
-                                  className="h-8 w-8 shrink-0 rounded-full object-cover"
-                                  unoptimized
-                                />
-                              ) : (
-                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-400">
-                                  {doctor.name.charAt(0).toUpperCase()}
-                                </div>
-                              )}
-                              <span className="truncate" title={doctor.name}>
-                                {doctor.name}
-                              </span>
-                            </div>
-                          </TableCell>
-                          <TableCell className="px-2 py-3 text-start text-theme-sm text-gray-700 dark:text-gray-300">
-                            <span className="truncate block" title={doctor.mobile}>
-                              {doctor.mobile}
-                            </span>
-                          </TableCell>
-                          <TableCell className="px-2 py-3 text-start text-theme-sm text-gray-700 dark:text-gray-300">
-                            <span
-                              className="truncate block"
-                              title={doctor.email ?? "-"}
-                            >
-                              {doctor.email ?? "-"}
-                            </span>
-                          </TableCell>
-                          <TableCell className="px-2 py-3 text-start text-theme-sm text-gray-700 dark:text-gray-300">
-                            <span
-                              className="truncate block"
-                              title={doctor.designation ?? "-"}
-                            >
-                              {doctor.designation ?? "-"}
-                            </span>
-                          </TableCell>
-                          <TableCell className="px-2 py-3 text-start text-theme-sm text-gray-700 dark:text-gray-300">
-                            <span
-                              className="truncate block"
-                              title={doctor.clinic_name ?? "-"}
-                            >
-                              {doctor.clinic_name ?? "-"}
-                            </span>
-                          </TableCell>
-                          <TableCell className="px-2 py-3 text-start text-theme-sm text-gray-700 dark:text-gray-300">
-                            <span className="truncate block" title={doctor.city ?? "-"}>
-                              {doctor.city ?? "-"}
-                            </span>
-                          </TableCell>
-                          <TableCell className="px-2 py-3">
-                            <StatusBadge isActive={doctor.is_active} />
-                          </TableCell>
-                          <TableCell className="px-2 py-3 overflow-visible">
-                            <TableRowActions
-                              editHref={`/doctor/${doctor.id}/edit`}
-                              viewHref={`/doctor/${doctor.id}`}
-                              onDelete={() => setDoctorToDelete(doctor)}
-                              deleteDisabled={deletingId === doctor.id}
-                            />
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })
-                  )}
-                </TableBody>
-              </Table>
-            </div>
-          </div>
-        </div>
-      </div>
+            return (
+              <TableRow key={doctor.id}>
+                <TableCell className={cellClass}>{serialNumber}</TableCell>
+                <TableCell className={cellClass}>
+                  <div className="flex min-w-0 items-center justify-center gap-2">
+                    {imageUrl ? (
+                      <Image
+                        src={imageUrl}
+                        alt={doctor.name}
+                        width={32}
+                        height={32}
+                        className="h-8 w-8 shrink-0 rounded-full object-cover"
+                        unoptimized
+                      />
+                    ) : (
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-400">
+                        {doctor.name.charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                    <span className="truncate font-medium" title={doctor.name}>
+                      {doctor.name}
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell className={cellClass}>{doctor.mobile}</TableCell>
+                <TableCell className={cellClass}>
+                  {doctor.designation ?? "-"}
+                </TableCell>
+                <TableCell className={cellClass}>{doctor.city ?? "-"}</TableCell>
+                <TableCell className={cellClass}>
+                  {doctor.connected_doctors_count ?? 0}
+                </TableCell>
+                <TableCell className={cellClass}>
+                  {doctor.connected_mr_count ?? 0}
+                </TableCell>
+                <TableCell className={cellClass}>
+                  {doctor.last_login ?? "-"}
+                </TableCell>
+                <TableCell className={cellClass}>
+                  <StatusBadge
+                    isActive={doctor.is_active}
+                    onClick={() => handleStatusClick(doctor.is_active)}
+                  />
+                </TableCell>
+                <TableCell className={cellClass}>
+                  <div className="flex justify-center">
+                    <TableRowActions
+                      viewHref={`/doctor/${doctor.id}`}
+                      editHref={`/doctor/${doctor.id}/edit`}
+                      onDelete={() => setDoctorToDelete(doctor)}
+                      deleteDisabled={deletingId === doctor.id}
+                    />
+                  </div>
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </AdminListTable>
+      </AdminListPageLayout>
 
       <ConfirmDialog
         isOpen={Boolean(doctorToDelete)}
@@ -302,6 +454,6 @@ export default function DoctorCrud() {
         onConfirm={handleDeleteDoctor}
         isConfirmLoading={deletingId !== null}
       />
-    </div>
+    </>
   );
 }

@@ -1,27 +1,31 @@
 "use client";
 
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
-import Label from "@/components/form/Label";
+import AdminEditFormLayout, {
+  AdminEditFormField,
+  AdminEditFormSection,
+  AdminEditFormSubSection,
+} from "@/components/common/AdminEditFormLayout";
+import { formatDisplayName } from "@/components/common/adminListUtils";
 import DatePicker from "@/components/form/date-picker";
 import Input from "@/components/form/input/InputField";
 import Select from "@/components/form/Select";
 import Alert from "@/components/ui/alert/Alert";
-import Button from "@/components/ui/button/Button";
+import { getBloodGroupSelectOptions } from "@/lib/bloodGroupOptions";
+import { isValidPhone, normalizePhoneValue, PHONE_ERROR_MESSAGE } from "@/lib/phoneValidation";
 import { getAuthSession } from "@/services/authSession";
 import {
   MRViewResponse,
   fetchMRView,
   updateMR,
 } from "@/services/mrsApi";
-import { isValidPhone, normalizePhoneValue, PHONE_ERROR_MESSAGE } from "@/lib/phoneValidation";
-import { getBloodGroupSelectOptions } from "@/lib/bloodGroupOptions";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import React, { FormEvent, useEffect, useState } from "react";
+import React, { FormEvent, useCallback, useEffect, useState } from "react";
 
 interface EditMRFormProps {
   mrId: number;
 }
+
+const FORM_ID = "update-mr-form";
 
 export default function EditMRForm({ mrId }: EditMRFormProps) {
   const router = useRouter();
@@ -40,7 +44,21 @@ export default function EditMRForm({ mrId }: EditMRFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
+  const applyMRData = (data: MRViewResponse) => {
+    setMR(data);
+    setName(data.name);
+    setMobile(normalizePhoneValue(data.mobile));
+    setEmail(data.email || "");
+    setHeadquarters(data.headquarters || "");
+    setDob(data.dob || "");
+    setBloodGroup(data.blood_group || "");
+    setQualification(data.qualification || "");
+    setDesignation(data.designation || "");
+    setCity(data.city || "");
+    setIsActive(String(data.is_active));
+  };
+
+  const loadMR = useCallback(async () => {
     const session = getAuthSession();
     const adminId = session?.userId;
 
@@ -50,51 +68,30 @@ export default function EditMRForm({ mrId }: EditMRFormProps) {
       return;
     }
 
-    let isMounted = true;
+    setIsLoading(true);
+    setError("");
 
-    fetchMRView(adminId, mrId, session.accessToken)
-      .then((data) => {
-        if (!isMounted) {
-          return;
-        }
-
-        setMR(data);
-        setName(data.name);
-        setMobile(normalizePhoneValue(data.mobile));
-        setEmail(data.email || "");
-        setHeadquarters(data.headquarters || "");
-        setDob(data.dob || "");
-        setBloodGroup(data.blood_group || "");
-        setQualification(data.qualification || "");
-        setDesignation(data.designation || "");
-        setCity(data.city || "");
-        setIsActive(String(data.is_active));
-      })
-      .catch((err) => {
-        if (!isMounted) {
-          return;
-        }
-
-        setError(
-          err instanceof Error ? err.message : "Failed to load MR details."
-        );
-      })
-      .finally(() => {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      });
-
-    return () => {
-      isMounted = false;
-    };
+    try {
+      const data = await fetchMRView(adminId, mrId, session.accessToken);
+      applyMRData(data);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to load MR details."
+      );
+    } finally {
+      setIsLoading(false);
+    }
   }, [mrId]);
 
   useEffect(() => {
-    if (!isLoading && error) {
+    loadMR();
+  }, [loadMR]);
+
+  useEffect(() => {
+    if (!isLoading && error && !mr) {
       router.replace("/mr");
     }
-  }, [isLoading, error, router]);
+  }, [isLoading, error, mr, router]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -148,162 +145,144 @@ export default function EditMRForm({ mrId }: EditMRFormProps) {
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="space-y-6">
-        <PageBreadcrumb
-          pageTitle="Edit MR"
-          showTitle={false}
-          items={[{ label: "MR", href: "/mr" }]}
-        />
-        <p className="text-sm text-gray-500 dark:text-gray-400">
-          Loading MR details...
-        </p>
-      </div>
-    );
-  }
-
-  if (!mr) {
+  if (!mr && !isLoading) {
     return null;
   }
 
   return (
-    <div className="space-y-6">
-      <PageBreadcrumb
-        pageTitle="Edit MR"
-        showTitle={false}
-        items={[
-          { label: "MR", href: "/mr" },
-          { label: mr.name, href: `/mr/${mr.id}` },
-        ]}
-      />
-
-      <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
-        <div className="flex items-center justify-center px-6 py-5">
-          <h2 className="w-full text-center text-xl font-semibold text-gray-800 dark:text-white/90">
-            Edit MR
-          </h2>
-        </div>
-
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-6 border-t border-gray-100 p-4 dark:border-gray-800 sm:p-6"
-        >
-          {error && (
+    <AdminEditFormLayout
+      listLabel="MR"
+      listHref="/mr"
+      entityName={mr ? formatDisplayName(mr.name) : "MR"}
+      entityHref={`/mr/${mrId}`}
+      pageTitle="Update MR"
+      cancelHref={`/mr/${mrId}`}
+      formId={FORM_ID}
+      isLoading={isLoading}
+      isSubmitting={isSubmitting}
+      loadingMessage="Loading MR details..."
+      onRefresh={loadMR}
+      onSubmit={handleSubmit}
+      showFooterActions
+      error={
+        error ? (
+          <div className="px-4 pt-4 md:px-6">
             <Alert variant="error" title="Unable to update MR" message={error} />
-          )}
-
-          <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
-            <div>
-              <Label>Name</Label>
-              <Input
-                type="text"
-                placeholder="John Doe"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
-            </div>
-            <div>
-              <Label>Mobile</Label>
-              <Input
-                type="tel"
-                placeholder="9876543210"
-                value={mobile}
-                onChange={(event) => setMobile(event.target.value)}
-              />
-            </div>
-            <div>
-              <Label>Email</Label>
-              <Input
-                type="email"
-                placeholder="mr@company.com"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
-            </div>
-            <div>
-              <Label>Status</Label>
-              <Select
-                key={`status-${isActive}`}
-                options={[
-                  { value: "1", label: "Active" },
-                  { value: "0", label: "Inactive" },
-                ]}
-                placeholder="Select status"
-                defaultValue={isActive}
-                onChange={setIsActive}
-              />
-            </div>
-            <div>
-              <Label>Headquarters</Label>
-              <Input
-                type="text"
-                placeholder="Mumbai"
-                value={headquarters}
-                onChange={(event) => setHeadquarters(event.target.value)}
-              />
-            </div>
-            <div>
-              <Label>Date of Birth</Label>
-              <DatePicker
-                id={`mr-dob-${mrId}`}
-                value={dob}
-                onValueChange={setDob}
-                placeholder="Select date of birth"
-                disableFuture
-              />
-            </div>
-            <div>
-              <Label>Blood Group</Label>
-              <Select
-                key={`blood-group-${bloodGroup}`}
-                options={getBloodGroupSelectOptions(bloodGroup)}
-                placeholder="Select blood group"
-                defaultValue={bloodGroup}
-                onChange={setBloodGroup}
-              />
-            </div>
-            <div>
-              <Label>Qualification</Label>
-              <Input
-                type="text"
-                placeholder="B.Pharm"
-                value={qualification}
-                onChange={(event) => setQualification(event.target.value)}
-              />
-            </div>
-            <div>
-              <Label>Designation</Label>
-              <Input
-                type="text"
-                placeholder="Medical Representative"
-                value={designation}
-                onChange={(event) => setDesignation(event.target.value)}
-              />
-            </div>
-            <div>
-              <Label>City</Label>
-              <Input
-                type="text"
-                placeholder="Pune"
-                value={city}
-                onChange={(event) => setCity(event.target.value)}
-              />
-            </div>
           </div>
+        ) : undefined
+      }
+    >
+      <AdminEditFormSection title="Personal Details">
+        <AdminEditFormSubSection
+          title="Basic Information"
+          onClear={() => {
+            setName("");
+            setMobile("");
+            setEmail("");
+            setIsActive("1");
+          }}
+        >
+          <AdminEditFormField label="Name" required>
+            <Input
+              type="text"
+              placeholder="John Doe"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
+          </AdminEditFormField>
+          <AdminEditFormField label="Mobile No." required>
+            <Input
+              type="tel"
+              placeholder="9876543210"
+              value={mobile}
+              onChange={(event) => setMobile(event.target.value)}
+            />
+          </AdminEditFormField>
+          <AdminEditFormField label="Official Email" required>
+            <Input
+              type="email"
+              placeholder="mr@company.com"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          </AdminEditFormField>
+          <AdminEditFormField label="Status">
+            <Select
+              key={`status-${isActive}`}
+              options={[
+                { value: "1", label: "Active" },
+                { value: "0", label: "Inactive" },
+              ]}
+              placeholder="Select status"
+              defaultValue={isActive}
+              onChange={setIsActive}
+            />
+          </AdminEditFormField>
+        </AdminEditFormSubSection>
 
-          <div className="flex items-center justify-end gap-3">
-            <Link href={`/mr/${mr.id}`}>
-              <Button size="sm" variant="outline" type="button">
-                Cancel
-              </Button>
-            </Link>
-            <Button size="sm" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Updating..." : "Update"}
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <AdminEditFormSubSection
+          title="Additional Details"
+          onClear={() => {
+            setDob("");
+            setBloodGroup("");
+            setHeadquarters("");
+            setCity("");
+            setQualification("");
+            setDesignation("");
+          }}
+        >
+          <AdminEditFormField label="Date of Birth">
+            <DatePicker
+              id={`mr-dob-${mrId}`}
+              value={dob}
+              onValueChange={setDob}
+              placeholder="Select date of birth"
+              disableFuture
+            />
+          </AdminEditFormField>
+          <AdminEditFormField label="Blood Group">
+            <Select
+              key={`blood-group-${bloodGroup}`}
+              options={getBloodGroupSelectOptions(bloodGroup)}
+              placeholder="Select blood group"
+              defaultValue={bloodGroup}
+              onChange={setBloodGroup}
+            />
+          </AdminEditFormField>
+          <AdminEditFormField label="Headquarters">
+            <Input
+              type="text"
+              placeholder="Mumbai"
+              value={headquarters}
+              onChange={(event) => setHeadquarters(event.target.value)}
+            />
+          </AdminEditFormField>
+          <AdminEditFormField label="City">
+            <Input
+              type="text"
+              placeholder="Pune"
+              value={city}
+              onChange={(event) => setCity(event.target.value)}
+            />
+          </AdminEditFormField>
+          <AdminEditFormField label="Qualification">
+            <Input
+              type="text"
+              placeholder="B.Pharm"
+              value={qualification}
+              onChange={(event) => setQualification(event.target.value)}
+            />
+          </AdminEditFormField>
+          <AdminEditFormField label="Designation">
+            <Input
+              type="text"
+              placeholder="Medical Representative"
+              value={designation}
+              onChange={(event) => setDesignation(event.target.value)}
+            />
+          </AdminEditFormField>
+        </AdminEditFormSubSection>
+      </AdminEditFormSection>
+    </AdminEditFormLayout>
   );
 }

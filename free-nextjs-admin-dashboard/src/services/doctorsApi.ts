@@ -1,4 +1,5 @@
 import { API_BASE_URL, apiEndpoints } from "@/config/apiConfig";
+import type { ActiveSession } from "@/types/activeSession";
 import { authFetchJson } from "@/services/apiClient";
 
 export interface Doctor {
@@ -22,6 +23,9 @@ export interface Doctor {
   is_active: number;
   created_on: string | null;
   updated_on: string | null;
+  connected_doctors_count?: number;
+  connected_mr_count?: number;
+  last_login?: string | null;
 }
 
 export interface DoctorsListResponse {
@@ -57,7 +61,7 @@ export interface DoctorViewResponse extends Doctor {
   requirement_count?: number;
   job_count?: number;
   last_login?: string | null;
-  active_sessions?: unknown[];
+  active_sessions?: ActiveSession[];
   message?: string;
 }
 

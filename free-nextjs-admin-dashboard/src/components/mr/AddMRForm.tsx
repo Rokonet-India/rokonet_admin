@@ -1,16 +1,19 @@
 "use client";
 
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
-import Label from "@/components/form/Label";
+import AdminEditFormLayout, {
+  AdminEditFormField,
+  AdminEditFormSection,
+  AdminEditFormSubSection,
+} from "@/components/common/AdminEditFormLayout";
 import Input from "@/components/form/input/InputField";
 import Alert from "@/components/ui/alert/Alert";
-import Button from "@/components/ui/button/Button";
+import { isValidPhone, PHONE_ERROR_MESSAGE } from "@/lib/phoneValidation";
 import { getAuthSession } from "@/services/authSession";
 import { createMR } from "@/services/mrsApi";
-import { isValidPhone, PHONE_ERROR_MESSAGE } from "@/lib/phoneValidation";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { FormEvent, useState } from "react";
+
+const FORM_ID = "create-mr-form";
 
 export default function AddMRForm() {
   const router = useRouter();
@@ -19,12 +22,10 @@ export default function AddMRForm() {
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
-    setSuccessMessage("");
 
     if (!name.trim() || !mobile.trim() || !email.trim()) {
       setError("Please fill in name, mobile, and email.");
@@ -47,7 +48,7 @@ export default function AddMRForm() {
     setIsSubmitting(true);
 
     try {
-      const response = await createMR(
+      await createMR(
         {
           admin_id: adminId,
           name: name.trim(),
@@ -57,7 +58,6 @@ export default function AddMRForm() {
         session.accessToken
       );
 
-      setSuccessMessage(response.message || "MR created successfully.");
       router.push("/mr");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create MR.");
@@ -67,77 +67,62 @@ export default function AddMRForm() {
   };
 
   return (
-    <div className="space-y-6">
-      <PageBreadcrumb
-        pageTitle="Add MR"
-        showTitle={false}
-        items={[{ label: "MR", href: "/mr" }]}
-      />
-
-      <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
-        <div className="flex items-center justify-center px-6 py-5">
-          <h2 className="w-full text-center text-xl font-semibold text-gray-800 dark:text-white/90">
-            Add MR
-          </h2>
-        </div>
-
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-6 border-t border-gray-100 p-4 dark:border-gray-800 sm:p-6"
-        >
-          {error && (
+    <AdminEditFormLayout
+      listLabel="MR"
+      listHref="/mr"
+      entityName=""
+      entityHref="/mr"
+      pageTitle="Create MR"
+      cancelHref="/mr"
+      formId={FORM_ID}
+      hideEntityBreadcrumb
+      isSubmitting={isSubmitting}
+      submitLabel="Create"
+      submittingLabel="Creating..."
+      onSubmit={handleSubmit}
+      error={
+        error ? (
+          <div className="px-4 pt-4 md:px-6">
             <Alert variant="error" title="Unable to create MR" message={error} />
-          )}
-          {successMessage && (
-            <Alert
-              variant="success"
-              title="MR created"
-              message={successMessage}
+          </div>
+        ) : undefined
+      }
+    >
+      <AdminEditFormSection title="Personal Details">
+        <AdminEditFormSubSection
+          title="Basic Information"
+          onClear={() => {
+            setName("");
+            setMobile("");
+            setEmail("");
+          }}
+        >
+          <AdminEditFormField label="Name" required>
+            <Input
+              type="text"
+              placeholder="John Doe"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
             />
-          )}
-
-          <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
-            <div>
-              <Label>Name</Label>
-              <Input
-                type="text"
-                placeholder="John Doe"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
-            </div>
-            <div>
-              <Label>Mobile</Label>
-              <Input
-                type="tel"
-                placeholder="9876543210"
-                value={mobile}
-                onChange={(event) => setMobile(event.target.value)}
-              />
-            </div>
-            <div>
-              <Label>Email</Label>
-              <Input
-                type="email"
-                placeholder="mr@company.com"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
-            </div>
-          </div>
-
-          <div className="flex items-center justify-end gap-3">
-            <Link href="/mr">
-              <Button size="sm" variant="outline" type="button">
-                Cancel
-              </Button>
-            </Link>
-            <Button size="sm" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Creating..." : "Create"}
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
+          </AdminEditFormField>
+          <AdminEditFormField label="Mobile No." required>
+            <Input
+              type="tel"
+              placeholder="9876543210"
+              value={mobile}
+              onChange={(event) => setMobile(event.target.value)}
+            />
+          </AdminEditFormField>
+          <AdminEditFormField label="Official Email" required>
+            <Input
+              type="email"
+              placeholder="mr@company.com"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          </AdminEditFormField>
+        </AdminEditFormSubSection>
+      </AdminEditFormSection>
+    </AdminEditFormLayout>
   );
 }

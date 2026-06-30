@@ -1,28 +1,32 @@
 "use client";
 
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
-import Label from "@/components/form/Label";
+import AdminEditFormLayout, {
+  AdminEditFormField,
+  AdminEditFormSection,
+  AdminEditFormSubSection,
+} from "@/components/common/AdminEditFormLayout";
+import { formatDisplayName } from "@/components/common/adminListUtils";
 import DatePicker from "@/components/form/date-picker";
 import Input from "@/components/form/input/InputField";
 import TextArea from "@/components/form/input/TextArea";
 import Select from "@/components/form/Select";
 import Alert from "@/components/ui/alert/Alert";
-import Button from "@/components/ui/button/Button";
+import { getBloodGroupSelectOptions } from "@/lib/bloodGroupOptions";
+import { isValidPhone, normalizePhoneValue, PHONE_ERROR_MESSAGE } from "@/lib/phoneValidation";
 import { getAuthSession } from "@/services/authSession";
 import {
   DoctorViewResponse,
   fetchDoctorView,
   updateDoctor,
 } from "@/services/doctorsApi";
-import { isValidPhone, normalizePhoneValue, PHONE_ERROR_MESSAGE } from "@/lib/phoneValidation";
-import { getBloodGroupSelectOptions } from "@/lib/bloodGroupOptions";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import React, { FormEvent, useEffect, useState } from "react";
+import React, { FormEvent, useCallback, useEffect, useState } from "react";
 
 interface EditDoctorFormProps {
   doctorId: number;
 }
+
+const FORM_ID = "update-doctor-form";
 
 export default function EditDoctorForm({ doctorId }: EditDoctorFormProps) {
   const router = useRouter();
@@ -44,7 +48,24 @@ export default function EditDoctorForm({ doctorId }: EditDoctorFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
+  const applyDoctorData = (data: DoctorViewResponse) => {
+    setDoctor(data);
+    setName(data.name);
+    setMobile(normalizePhoneValue(data.mobile));
+    setEmail(data.email || "");
+    setHeadquarters(data.headquarters || "");
+    setDob(data.dob || "");
+    setBloodGroup(data.blood_group || "");
+    setRegistrationNo(data.registration_no || "");
+    setClinicName(data.clinic_name || "");
+    setClinicAddress(data.clinic_address || "");
+    setQualification(data.qualification || "");
+    setDesignation(data.designation || "");
+    setCity(data.city || "");
+    setIsActive(String(data.is_active));
+  };
+
+  const loadDoctor = useCallback(async () => {
     const session = getAuthSession();
     const adminId = session?.userId;
 
@@ -54,54 +75,30 @@ export default function EditDoctorForm({ doctorId }: EditDoctorFormProps) {
       return;
     }
 
-    let isMounted = true;
+    setIsLoading(true);
+    setError("");
 
-    fetchDoctorView(adminId, doctorId, session.accessToken)
-      .then((data) => {
-        if (!isMounted) {
-          return;
-        }
-
-        setDoctor(data);
-        setName(data.name);
-        setMobile(normalizePhoneValue(data.mobile));
-        setEmail(data.email || "");
-        setHeadquarters(data.headquarters || "");
-        setDob(data.dob || "");
-        setBloodGroup(data.blood_group || "");
-        setRegistrationNo(data.registration_no || "");
-        setClinicName(data.clinic_name || "");
-        setClinicAddress(data.clinic_address || "");
-        setQualification(data.qualification || "");
-        setDesignation(data.designation || "");
-        setCity(data.city || "");
-        setIsActive(String(data.is_active));
-      })
-      .catch((err) => {
-        if (!isMounted) {
-          return;
-        }
-
-        setError(
-          err instanceof Error ? err.message : "Failed to load doctor details."
-        );
-      })
-      .finally(() => {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      });
-
-    return () => {
-      isMounted = false;
-    };
+    try {
+      const data = await fetchDoctorView(adminId, doctorId, session.accessToken);
+      applyDoctorData(data);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to load doctor details."
+      );
+    } finally {
+      setIsLoading(false);
+    }
   }, [doctorId]);
 
   useEffect(() => {
-    if (!isLoading && error) {
+    loadDoctor();
+  }, [loadDoctor]);
+
+  useEffect(() => {
+    if (!isLoading && error && !doctor) {
       router.replace("/doctor");
     }
-  }, [isLoading, error, router]);
+  }, [isLoading, error, doctor, router]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -160,189 +157,185 @@ export default function EditDoctorForm({ doctorId }: EditDoctorFormProps) {
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="space-y-6">
-        <PageBreadcrumb
-          pageTitle="Edit Doctor"
-          showTitle={false}
-          items={[{ label: "Doctor", href: "/doctor" }]}
-        />
-        <p className="text-sm text-gray-500 dark:text-gray-400">
-          Loading doctor details...
-        </p>
-      </div>
-    );
-  }
-
-  if (!doctor) {
+  if (!doctor && !isLoading) {
     return null;
   }
 
   return (
-    <div className="space-y-6">
-      <PageBreadcrumb
-        pageTitle="Edit Doctor"
-        showTitle={false}
-        items={[
-          { label: "Doctor", href: "/doctor" },
-          { label: doctor.name, href: `/doctor/${doctor.id}` },
-        ]}
-      />
-
-      <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
-        <div className="flex items-center justify-center px-6 py-5">
-          <h2 className="w-full text-center text-xl font-semibold text-gray-800 dark:text-white/90">
-            Edit Doctor
-          </h2>
-        </div>
-
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-6 border-t border-gray-100 p-4 dark:border-gray-800 sm:p-6"
-        >
-          {error && (
+    <AdminEditFormLayout
+      listLabel="Doctor"
+      listHref="/doctor"
+      entityName={doctor ? formatDisplayName(doctor.name) : "Doctor"}
+      entityHref={`/doctor/${doctorId}`}
+      pageTitle="Update Doctor"
+      cancelHref={`/doctor/${doctorId}`}
+      formId={FORM_ID}
+      isLoading={isLoading}
+      isSubmitting={isSubmitting}
+      loadingMessage="Loading doctor details..."
+      onRefresh={loadDoctor}
+      onSubmit={handleSubmit}
+      showFooterActions
+      error={
+        error ? (
+          <div className="px-4 pt-4 md:px-6">
             <Alert variant="error" title="Unable to update doctor" message={error} />
-          )}
-
-          <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
-            <div>
-              <Label>Name</Label>
-              <Input
-                type="text"
-                placeholder="Dr. John Doe"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
-            </div>
-            <div>
-              <Label>Mobile</Label>
-              <Input
-                type="tel"
-                placeholder="9876543210"
-                value={mobile}
-                onChange={(event) => setMobile(event.target.value)}
-              />
-            </div>
-            <div>
-              <Label>Email</Label>
-              <Input
-                type="email"
-                placeholder="doctor@hospital.com"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
-            </div>
-            <div>
-              <Label>Status</Label>
-              <Select
-                key={`status-${isActive}`}
-                options={[
-                  { value: "1", label: "Active" },
-                  { value: "0", label: "Inactive" },
-                ]}
-                placeholder="Select status"
-                defaultValue={isActive}
-                onChange={setIsActive}
-              />
-            </div>
-            <div>
-              <Label>Headquarters</Label>
-              <Input
-                type="text"
-                placeholder="Mumbai"
-                value={headquarters}
-                onChange={(event) => setHeadquarters(event.target.value)}
-              />
-            </div>
-            <div>
-              <Label>Date of Birth</Label>
-              <DatePicker
-                id={`doctor-dob-${doctorId}`}
-                value={dob}
-                onValueChange={setDob}
-                placeholder="Select date of birth"
-                disableFuture
-              />
-            </div>
-            <div>
-              <Label>Blood Group</Label>
-              <Select
-                key={`blood-group-${bloodGroup}`}
-                options={getBloodGroupSelectOptions(bloodGroup)}
-                placeholder="Select blood group"
-                defaultValue={bloodGroup}
-                onChange={setBloodGroup}
-              />
-            </div>
-            <div>
-              <Label>Registration No.</Label>
-              <Input
-                type="text"
-                placeholder="MHMC12345"
-                value={registrationNo}
-                onChange={(event) => setRegistrationNo(event.target.value)}
-              />
-            </div>
-            <div>
-              <Label>Qualification</Label>
-              <Input
-                type="text"
-                placeholder="MBBS"
-                value={qualification}
-                onChange={(event) => setQualification(event.target.value)}
-              />
-            </div>
-            <div>
-              <Label>Designation</Label>
-              <Input
-                type="text"
-                placeholder="Physician"
-                value={designation}
-                onChange={(event) => setDesignation(event.target.value)}
-              />
-            </div>
-            <div>
-              <Label>City</Label>
-              <Input
-                type="text"
-                placeholder="Pune"
-                value={city}
-                onChange={(event) => setCity(event.target.value)}
-              />
-            </div>
-            <div>
-              <Label>Clinic Name</Label>
-              <Input
-                type="text"
-                placeholder="City Clinic"
-                value={clinicName}
-                onChange={(event) => setClinicName(event.target.value)}
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <Label>Clinic Address</Label>
-              <TextArea
-                placeholder="Clinic address"
-                rows={3}
-                value={clinicAddress}
-                onChange={setClinicAddress}
-              />
-            </div>
           </div>
+        ) : undefined
+      }
+    >
+      <AdminEditFormSection title="Personal Details">
+        <AdminEditFormSubSection
+          title="Basic Information"
+          onClear={() => {
+            setName("");
+            setMobile("");
+            setEmail("");
+            setIsActive("1");
+          }}
+        >
+          <AdminEditFormField label="Name" required>
+            <Input
+              type="text"
+              placeholder="Dr. John Doe"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
+          </AdminEditFormField>
+          <AdminEditFormField label="Mobile No." required>
+            <Input
+              type="tel"
+              placeholder="9876543210"
+              value={mobile}
+              onChange={(event) => setMobile(event.target.value)}
+            />
+          </AdminEditFormField>
+          <AdminEditFormField label="Official Email" required>
+            <Input
+              type="email"
+              placeholder="doctor@hospital.com"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          </AdminEditFormField>
+          <AdminEditFormField label="Status">
+            <Select
+              key={`status-${isActive}`}
+              options={[
+                { value: "1", label: "Active" },
+                { value: "0", label: "Inactive" },
+              ]}
+              placeholder="Select status"
+              defaultValue={isActive}
+              onChange={setIsActive}
+            />
+          </AdminEditFormField>
+        </AdminEditFormSubSection>
 
-          <div className="flex items-center justify-end gap-3">
-            <Link href={`/doctor/${doctor.id}`}>
-              <Button size="sm" variant="outline" type="button">
-                Cancel
-              </Button>
-            </Link>
-            <Button size="sm" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Updating..." : "Update"}
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <AdminEditFormSubSection
+          title="Additional Details"
+          onClear={() => {
+            setDob("");
+            setBloodGroup("");
+            setHeadquarters("");
+            setCity("");
+          }}
+        >
+          <AdminEditFormField label="Date of Birth">
+            <DatePicker
+              id={`doctor-dob-${doctorId}`}
+              value={dob}
+              onValueChange={setDob}
+              placeholder="Select date of birth"
+              disableFuture
+            />
+          </AdminEditFormField>
+          <AdminEditFormField label="Blood Group">
+            <Select
+              key={`blood-group-${bloodGroup}`}
+              options={getBloodGroupSelectOptions(bloodGroup)}
+              placeholder="Select blood group"
+              defaultValue={bloodGroup}
+              onChange={setBloodGroup}
+            />
+          </AdminEditFormField>
+          <AdminEditFormField label="Headquarters">
+            <Input
+              type="text"
+              placeholder="Mumbai"
+              value={headquarters}
+              onChange={(event) => setHeadquarters(event.target.value)}
+            />
+          </AdminEditFormField>
+          <AdminEditFormField label="City">
+            <Input
+              type="text"
+              placeholder="Pune"
+              value={city}
+              onChange={(event) => setCity(event.target.value)}
+            />
+          </AdminEditFormField>
+        </AdminEditFormSubSection>
+      </AdminEditFormSection>
+
+      <AdminEditFormSection title="Professional Details">
+        <AdminEditFormSubSection
+          title="Registration & Clinic"
+          onClear={() => {
+            setRegistrationNo("");
+            setQualification("");
+            setDesignation("");
+            setClinicName("");
+          }}
+        >
+          <AdminEditFormField label="Registration No.">
+            <Input
+              type="text"
+              placeholder="MHMC12345"
+              value={registrationNo}
+              onChange={(event) => setRegistrationNo(event.target.value)}
+            />
+          </AdminEditFormField>
+          <AdminEditFormField label="Qualification">
+            <Input
+              type="text"
+              placeholder="MBBS"
+              value={qualification}
+              onChange={(event) => setQualification(event.target.value)}
+            />
+          </AdminEditFormField>
+          <AdminEditFormField label="Designation">
+            <Input
+              type="text"
+              placeholder="Physician"
+              value={designation}
+              onChange={(event) => setDesignation(event.target.value)}
+            />
+          </AdminEditFormField>
+          <AdminEditFormField label="Clinic Name">
+            <Input
+              type="text"
+              placeholder="City Clinic"
+              value={clinicName}
+              onChange={(event) => setClinicName(event.target.value)}
+            />
+          </AdminEditFormField>
+        </AdminEditFormSubSection>
+
+        <AdminEditFormSubSection
+          title="Clinic Address"
+          onClear={() => setClinicAddress("")}
+        >
+          <AdminEditFormField label="Clinic Address" className="lg:col-span-4">
+            <TextArea
+              placeholder="Clinic address"
+              rows={3}
+              value={clinicAddress}
+              onChange={setClinicAddress}
+            />
+          </AdminEditFormField>
+        </AdminEditFormSubSection>
+      </AdminEditFormSection>
+    </AdminEditFormLayout>
   );
 }

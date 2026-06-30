@@ -1,6 +1,6 @@
 "use client";
-import Checkbox from "@/components/form/input/Checkbox";
 import Input from "@/components/form/input/InputField";
+import PinInput from "@/components/form/input/PinInput";
 import Label from "@/components/form/Label";
 import Button from "@/components/ui/button/Button";
 import Alert from "@/components/ui/alert/Alert";
@@ -11,7 +11,6 @@ import {
   syncAuthCookie,
 } from "@/services/authSession";
 import { isValidPhone, PHONE_ERROR_MESSAGE } from "@/lib/phoneValidation";
-import { EyeCloseIcon, EyeIcon } from "@/icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { FormEvent, useEffect, useState } from "react";
@@ -29,8 +28,6 @@ export default function SignInForm() {
       router.replace("/");
     }
   }, [router]);
-  const [showPin, setShowPin] = useState(false);
-  const [isChecked, setIsChecked] = useState(false);
   const [mobile, setMobile] = useState("");
   const [pin, setPin] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -42,8 +39,13 @@ export default function SignInForm() {
     setError("");
     setSuccessMessage("");
 
-    if (!mobile.trim() || !pin.trim()) {
-      setError("Please enter your mobile number and PIN.");
+    if (!mobile.trim() || pin.length !== 4) {
+      setError("Please enter your mobile number and 4-digit PIN.");
+      return;
+    }
+
+    if (!/^\d{4}$/.test(pin)) {
+      setError("PIN must contain exactly 4 digits.");
       return;
     }
 
@@ -141,33 +143,13 @@ export default function SignInForm() {
                   <Label>
                     PIN <span className="text-error-500">*</span>{" "}
                   </Label>
-                  <div className="relative">
-                    <Input
-                      type={showPin ? "text" : "password"}
-                      placeholder="Enter your PIN"
-                      value={pin}
-                      onChange={(e) => setPin(e.target.value)}
-                      disabled={isSubmitting}
-                    />
-                    <span
-                      onClick={() => setShowPin(!showPin)}
-                      className="absolute z-30 -translate-y-1/2 cursor-pointer right-4 top-1/2"
-                    >
-                      {showPin ? (
-                        <EyeIcon className="fill-gray-500 dark:fill-gray-400" />
-                      ) : (
-                        <EyeCloseIcon className="fill-gray-500 dark:fill-gray-400" />
-                      )}
-                    </span>
-                  </div>
+                  <PinInput
+                    value={pin}
+                    onChange={setPin}
+                    disabled={isSubmitting}
+                  />
                 </div>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <Checkbox checked={isChecked} onChange={setIsChecked} />
-                    <span className="block font-normal text-gray-700 text-theme-sm dark:text-gray-400">
-                      Keep me logged in
-                    </span>
-                  </div>
+                <div className="flex justify-end">
                   <Link
                     href="/reset-password"
                     className="text-sm text-brand-500 hover:text-brand-600 dark:text-brand-400"
@@ -187,18 +169,6 @@ export default function SignInForm() {
                 </div>
               </div>
             </form>
-
-            <div className="mt-5">
-              <p className="text-sm font-normal text-center text-gray-700 dark:text-gray-400 sm:text-start">
-                Don&apos;t have an account? {""}
-                <Link
-                  href="/signup"
-                  className="text-brand-500 hover:text-brand-600 dark:text-brand-400"
-                >
-                  Sign Up
-                </Link>
-              </p>
-            </div>
           </div>
         </div>
       </div>

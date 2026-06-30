@@ -38,6 +38,7 @@ export default function ConfirmDialog({
     <Modal
       isOpen={isOpen}
       onClose={onCancel}
+      blurBackdrop={false}
       className="max-w-[480px] p-6 lg:p-8"
     >
       <div>

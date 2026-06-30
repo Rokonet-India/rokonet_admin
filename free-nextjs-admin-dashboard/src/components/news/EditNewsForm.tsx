@@ -1,7 +1,10 @@
 "use client";
 
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
-import Label from "@/components/form/Label";
+import AdminEditFormLayout, {
+  AdminEditFormField,
+  AdminEditFormSection,
+  AdminEditFormSubSection,
+} from "@/components/common/AdminEditFormLayout";
 import Input from "@/components/form/input/InputField";
 import TextArea from "@/components/form/input/TextArea";
 import Alert from "@/components/ui/alert/Alert";
@@ -14,11 +17,13 @@ import {
 } from "@/services/newsApi";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import React, { FormEvent, useEffect, useState } from "react";
+import React, { FormEvent, useCallback, useEffect, useState } from "react";
 
 interface EditNewsFormProps {
   newsId: number;
 }
+
+const FORM_ID = "update-news-form";
 
 export default function EditNewsForm({ newsId }: EditNewsFormProps) {
   const router = useRouter();
@@ -31,7 +36,15 @@ export default function EditNewsForm({ newsId }: EditNewsFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
+  const applyNewsData = (data: NewsViewResponse) => {
+    setNews(data);
+    setTitle(data.title);
+    setDescription(data.description);
+    setCategory(data.category || "");
+    setSourceArticleLink(data.source_article_link || "");
+  };
+
+  const loadNews = useCallback(async () => {
     const session = getAuthSession();
     const adminId = session?.userId;
 
@@ -41,39 +54,24 @@ export default function EditNewsForm({ newsId }: EditNewsFormProps) {
       return;
     }
 
-    let isMounted = true;
+    setIsLoading(true);
+    setError("");
 
-    fetchNewsView(adminId, newsId)
-      .then((data) => {
-        if (!isMounted) {
-          return;
-        }
-
-        setNews(data);
-        setTitle(data.title);
-        setDescription(data.description);
-        setCategory(data.category || "");
-        setSourceArticleLink(data.source_article_link || "");
-      })
-      .catch((err) => {
-        if (!isMounted) {
-          return;
-        }
-
-        setError(
-          err instanceof Error ? err.message : "Failed to load news details."
-        );
-      })
-      .finally(() => {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      });
-
-    return () => {
-      isMounted = false;
-    };
+    try {
+      const data = await fetchNewsView(adminId, newsId);
+      applyNewsData(data);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to load news details."
+      );
+    } finally {
+      setIsLoading(false);
+    }
   }, [newsId]);
+
+  useEffect(() => {
+    loadNews();
+  }, [loadNews]);
 
   useEffect(() => {
     if (!isLoading && error && error.includes("sign in")) {
@@ -118,29 +116,26 @@ export default function EditNewsForm({ newsId }: EditNewsFormProps) {
     }
   };
 
-  if (isLoading) {
+  if (!news && !isLoading) {
     return (
-      <div className="space-y-6">
-        <PageBreadcrumb
-          pageTitle="Edit News"
-          showTitle={false}
-          items={[{ label: "News", href: "/news" }]}
-        />
-        <p className="text-sm text-gray-500 dark:text-gray-400">
-          Loading news details...
-        </p>
-      </div>
-    );
-  }
-
-  if (!news) {
-    return (
-      <div className="space-y-6">
-        <PageBreadcrumb
-          pageTitle="Edit News"
-          showTitle={false}
-          items={[{ label: "News", href: "/news" }]}
-        />
+      <div className="space-y-4">
+        <nav className="text-sm text-gray-500 dark:text-gray-400">
+          <ol className="flex flex-wrap items-center gap-2">
+            <li>
+              <Link href="/" className="hover:text-brand-500">
+                Home
+              </Link>
+            </li>
+            <li>
+              <i className="fa-solid fa-chevron-right text-[10px] text-gray-400" />
+            </li>
+            <li>
+              <Link href="/news" className="hover:text-brand-500">
+                News
+              </Link>
+            </li>
+          </ol>
+        </nav>
         {error ? (
           <Alert variant="error" title="Unable to load news" message={error} />
         ) : (
@@ -158,84 +153,77 @@ export default function EditNewsForm({ newsId }: EditNewsFormProps) {
   }
 
   return (
-    <div className="space-y-6">
-      <PageBreadcrumb
-        pageTitle="Edit News"
-        showTitle={false}
-        items={[
-          { label: "News", href: "/news" },
-          { label: news.title, href: `/news/${news.id}` },
-        ]}
-      />
-
-      <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
-        <div className="flex items-center justify-center px-6 py-5">
-          <h2 className="w-full text-center text-xl font-semibold text-gray-800 dark:text-white/90">
-            Edit News
-          </h2>
-        </div>
-
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-6 border-t border-gray-100 p-4 dark:border-gray-800 sm:p-6"
-        >
-          {error && (
+    <AdminEditFormLayout
+      listLabel="News"
+      listHref="/news"
+      entityName={news?.title ?? "News"}
+      entityHref={`/news/${newsId}`}
+      pageTitle="Update News"
+      cancelHref={`/news/${newsId}`}
+      formId={FORM_ID}
+      isLoading={isLoading}
+      isSubmitting={isSubmitting}
+      loadingMessage="Loading news details..."
+      onRefresh={loadNews}
+      onSubmit={handleSubmit}
+      showFooterActions
+      error={
+        error ? (
+          <div className="px-4 pt-4 md:px-6">
             <Alert variant="error" title="Unable to update news" message={error} />
-          )}
-
-          <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <Label>Title</Label>
-              <Input
-                type="text"
-                placeholder="News title"
-                value={title}
-                onChange={(event) => setTitle(event.target.value)}
-              />
-            </div>
-            <div>
-              <Label>Category</Label>
-              <Input
-                type="text"
-                placeholder="Category"
-                value={category}
-                onChange={(event) => setCategory(event.target.value)}
-              />
-            </div>
-            <div>
-              <Label>Source Article Link</Label>
-              <Input
-                type="url"
-                placeholder="https://example.com/article"
-                value={sourceArticleLink}
-                onChange={(event) =>
-                  setSourceArticleLink(event.target.value)
-                }
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <Label>Description</Label>
-              <TextArea
-                rows={14}
-                placeholder="Full news content"
-                value={description}
-                onChange={setDescription}
-              />
-            </div>
           </div>
+        ) : undefined
+      }
+    >
+      <AdminEditFormSection title="News Details">
+        <AdminEditFormSubSection
+          title="Basic Information"
+          onClear={() => {
+            setTitle("");
+            setCategory("");
+            setSourceArticleLink("");
+          }}
+        >
+          <AdminEditFormField label="Title" required className="lg:col-span-2">
+            <Input
+              type="text"
+              placeholder="News title"
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+            />
+          </AdminEditFormField>
+          <AdminEditFormField label="Category">
+            <Input
+              type="text"
+              placeholder="Category"
+              value={category}
+              onChange={(event) => setCategory(event.target.value)}
+            />
+          </AdminEditFormField>
+          <AdminEditFormField label="Source Article Link">
+            <Input
+              type="url"
+              placeholder="https://example.com/article"
+              value={sourceArticleLink}
+              onChange={(event) => setSourceArticleLink(event.target.value)}
+            />
+          </AdminEditFormField>
+        </AdminEditFormSubSection>
 
-          <div className="flex items-center justify-end gap-3">
-            <Link href={`/news/${news.id}`}>
-              <Button size="sm" variant="outline" type="button">
-                Cancel
-              </Button>
-            </Link>
-            <Button size="sm" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Updating..." : "Update"}
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <AdminEditFormSubSection
+          title="Content"
+          onClear={() => setDescription("")}
+        >
+          <AdminEditFormField label="Description" required className="lg:col-span-4">
+            <TextArea
+              rows={14}
+              placeholder="Full news content"
+              value={description}
+              onChange={setDescription}
+            />
+          </AdminEditFormField>
+        </AdminEditFormSubSection>
+      </AdminEditFormSection>
+    </AdminEditFormLayout>
   );
 }

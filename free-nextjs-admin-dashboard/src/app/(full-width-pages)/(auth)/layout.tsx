@@ -18,20 +18,21 @@ export default function AuthLayout({
           {children}
           <div className="lg:w-1/2 w-full h-full bg-brand-950 dark:bg-white/5 lg:grid items-center hidden">
             <div className="relative items-center justify-center  flex z-1">
-              {/* <!-- ===== Common Grid Shape Start ===== --> */}
               <GridShape />
               <div className="flex flex-col items-center max-w-xs">
-                <Link href="/signin" className="block mb-4">
+                <Link
+                  href="/signin"
+                  className="flex flex-col items-center gap-4 text-center"
+                >
                   <Image
-                    width={231}
-                    height={48}
-                    src="./images/logo/auth-logo.svg"
-                    alt="Logo"
+                    width={120}
+                    height={120}
+                    src="/images/logo/rokonet-icon.png"
+                    alt="RoKonet"
+                    className="h-24 w-24 object-contain"
                   />
+                  <h2 className="text-3xl font-bold text-white">RoKonet</h2>
                 </Link>
-                <p className="text-center text-gray-400 dark:text-white/60">
-                  Free and Open-Source Tailwind CSS Admin Dashboard Template
-                </p>
               </div>
             </div>
           </div>

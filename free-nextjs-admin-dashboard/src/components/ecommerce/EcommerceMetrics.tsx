@@ -18,15 +18,19 @@ interface MetricCardProps {
 
 function MetricCard({ icon, label, value }: MetricCardProps) {
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] md:p-6">
-      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800">
-        {icon}
-      </div>
-      <div className="mt-5">
-        <span className="text-sm text-gray-500 dark:text-gray-400">{label}</span>
-        <h4 className="mt-2 font-bold text-gray-800 text-title-sm dark:text-white/90">
-          {value}
-        </h4>
+    <div className="rounded-2xl border border-gray-200 bg-white px-4 py-3 dark:border-gray-800 dark:bg-white/[0.03] md:px-5 md:py-4">
+      <div className="flex items-center gap-4">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-100 dark:bg-gray-800">
+          {icon}
+        </div>
+        <div className="min-w-0">
+          <span className="block text-sm text-gray-500 dark:text-gray-400">
+            {label}
+          </span>
+          <h4 className="mt-0.5 font-bold text-gray-800 text-title-sm dark:text-white/90">
+            {value}
+          </h4>
+        </div>
       </div>
     </div>
   );
@@ -113,23 +117,23 @@ export const EcommerceMetrics = () => {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 md:gap-6">
         <MetricCard
           icon={
-            <UserCircleIcon className="size-6 text-gray-800 dark:text-white/90" />
+            <UserCircleIcon className="size-5 text-gray-800 dark:text-white/90" />
           }
           label="Total Admins"
           value={displayValue(metrics.totalAdmins)}
         />
         <MetricCard
-          icon={<GroupIcon className="size-6 text-gray-800 dark:text-white/90" />}
+          icon={<GroupIcon className="size-5 text-gray-800 dark:text-white/90" />}
           label="Total Users"
           value={displayValue(metrics.totalUsers)}
         />
         <MetricCard
-          icon={<UserIcon className="size-6 text-gray-800 dark:text-white/90" />}
+          icon={<UserIcon className="size-5 text-gray-800 dark:text-white/90" />}
           label="Total Doctors"
           value={displayValue(metrics.totalDoctors)}
         />
         <MetricCard
-          icon={<UserIcon className="size-6 text-gray-800 dark:text-white/90" />}
+          icon={<UserIcon className="size-5 text-gray-800 dark:text-white/90" />}
           label="Total MRs"
           value={displayValue(metrics.totalMrs)}
         />

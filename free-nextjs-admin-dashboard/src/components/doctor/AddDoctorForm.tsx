@@ -1,17 +1,20 @@
 "use client";
 
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
-import Label from "@/components/form/Label";
+import AdminEditFormLayout, {
+  AdminEditFormField,
+  AdminEditFormSection,
+  AdminEditFormSubSection,
+} from "@/components/common/AdminEditFormLayout";
 import Input from "@/components/form/input/InputField";
 import Select from "@/components/form/Select";
 import Alert from "@/components/ui/alert/Alert";
-import Button from "@/components/ui/button/Button";
+import { isValidPhone, PHONE_ERROR_MESSAGE } from "@/lib/phoneValidation";
 import { getAuthSession } from "@/services/authSession";
 import { createDoctor } from "@/services/doctorsApi";
-import { isValidPhone, PHONE_ERROR_MESSAGE } from "@/lib/phoneValidation";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { FormEvent, useState } from "react";
+
+const FORM_ID = "create-doctor-form";
 
 function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -35,7 +38,6 @@ export default function AddDoctorForm() {
   const [profilePicture, setProfilePicture] = useState<string | undefined>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
 
   const handleImageChange = async (
     event: React.ChangeEvent<HTMLInputElement>
@@ -57,7 +59,6 @@ export default function AddDoctorForm() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
-    setSuccessMessage("");
 
     if (!name.trim() || !mobile.trim() || !email.trim()) {
       setError("Please fill in name, mobile, and email.");
@@ -80,7 +81,7 @@ export default function AddDoctorForm() {
     setIsSubmitting(true);
 
     try {
-      const response = await createDoctor(
+      await createDoctor(
         {
           admin_id: adminId,
           name: name.trim(),
@@ -93,7 +94,6 @@ export default function AddDoctorForm() {
         session.accessToken
       );
 
-      setSuccessMessage(response.message || "Doctor created successfully.");
       router.push("/doctor");
     } catch (err) {
       setError(
@@ -105,98 +105,83 @@ export default function AddDoctorForm() {
   };
 
   return (
-    <div className="space-y-6">
-      <PageBreadcrumb
-        pageTitle="Add Doctor"
-        showTitle={false}
-        items={[{ label: "Doctor", href: "/doctor" }]}
-      />
-
-      <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
-        <div className="flex items-center justify-center px-6 py-5">
-          <h2 className="w-full text-center text-xl font-semibold text-gray-800 dark:text-white/90">
-            Add Doctor
-          </h2>
-        </div>
-
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-6 border-t border-gray-100 p-4 dark:border-gray-800 sm:p-6"
-        >
-          {error && (
+    <AdminEditFormLayout
+      listLabel="Doctor"
+      listHref="/doctor"
+      entityName=""
+      entityHref="/doctor"
+      pageTitle="Create Doctor"
+      cancelHref="/doctor"
+      formId={FORM_ID}
+      hideEntityBreadcrumb
+      isSubmitting={isSubmitting}
+      submitLabel="Create"
+      submittingLabel="Creating..."
+      onSubmit={handleSubmit}
+      error={
+        error ? (
+          <div className="px-4 pt-4 md:px-6">
             <Alert variant="error" title="Unable to create doctor" message={error} />
-          )}
-          {successMessage && (
-            <Alert
-              variant="success"
-              title="Doctor created"
-              message={successMessage}
+          </div>
+        ) : undefined
+      }
+    >
+      <AdminEditFormSection title="Personal Details">
+        <AdminEditFormSubSection
+          title="Basic Information"
+          onClear={() => {
+            setName("");
+            setMobile("");
+            setEmail("");
+            setIsActive("1");
+            setProfilePicture(undefined);
+          }}
+        >
+          <AdminEditFormField label="Name" required>
+            <Input
+              type="text"
+              placeholder="Dr. John Doe"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
             />
-          )}
-
-          <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
-            <div>
-              <Label>Name</Label>
-              <Input
-                type="text"
-                placeholder="Dr. John Doe"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
-            </div>
-            <div>
-              <Label>Mobile</Label>
-              <Input
-                type="tel"
-                placeholder="9876543210"
-                value={mobile}
-                onChange={(event) => setMobile(event.target.value)}
-              />
-            </div>
-            <div>
-              <Label>Email</Label>
-              <Input
-                type="email"
-                placeholder="doctor@hospital.com"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
-            </div>
-            <div>
-              <Label>Status</Label>
-              <Select
-                options={[
-                  { value: "1", label: "Active" },
-                  { value: "0", label: "Inactive" },
-                ]}
-                placeholder="Select status"
-                defaultValue={isActive}
-                onChange={setIsActive}
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <Label>Profile Picture</Label>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleImageChange}
-                className="block w-full text-sm text-gray-500 file:mr-4 file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-brand-600 hover:file:bg-brand-100 dark:text-gray-400 dark:file:bg-brand-500/10 dark:file:text-brand-400"
-              />
-            </div>
-          </div>
-
-          <div className="flex items-center justify-end gap-3">
-            <Link href="/doctor">
-              <Button size="sm" variant="outline" type="button">
-                Cancel
-              </Button>
-            </Link>
-            <Button size="sm" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Creating..." : "Create"}
-            </Button>
-          </div>
-        </form>
-      </div>
-    </div>
+          </AdminEditFormField>
+          <AdminEditFormField label="Mobile No." required>
+            <Input
+              type="tel"
+              placeholder="9876543210"
+              value={mobile}
+              onChange={(event) => setMobile(event.target.value)}
+            />
+          </AdminEditFormField>
+          <AdminEditFormField label="Official Email" required>
+            <Input
+              type="email"
+              placeholder="doctor@hospital.com"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          </AdminEditFormField>
+          <AdminEditFormField label="Status">
+            <Select
+              options={[
+                { value: "1", label: "Active" },
+                { value: "0", label: "Inactive" },
+              ]}
+              placeholder="Select status"
+              defaultValue={isActive}
+              onChange={setIsActive}
+            />
+          </AdminEditFormField>
+          <AdminEditFormField label="Profile Picture" className="lg:col-span-4">
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleImageChange}
+              className="block w-full text-sm text-gray-500 file:mr-4 file:rounded-lg file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-brand-600 hover:file:bg-brand-100 dark:text-gray-400 dark:file:bg-brand-500/10 dark:file:text-brand-400"
+            />
+          </AdminEditFormField>
+        </AdminEditFormSubSection>
+      </AdminEditFormSection>
+    </AdminEditFormLayout>
   );
 }

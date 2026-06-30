@@ -1,30 +1,60 @@
 "use client";
 
-import PageBreadcrumb from "@/components/common/PageBreadCrumb";
+import AdminListPageLayout, {
+  filterSelectClass,
+} from "@/components/common/AdminListPageLayout";
+import AdminListPagination from "@/components/common/AdminListPagination";
+import AdminListTable from "@/components/common/AdminListTable";
+import {
+  centeredCellClass,
+  ClickableStatusBadge,
+  compareValues,
+  handleSortChange,
+  toggleStatusFilter,
+} from "@/components/common/adminListUtils";
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 import TableRowActions from "@/components/common/TableRowActions";
 import Alert from "@/components/ui/alert/Alert";
-import Badge from "@/components/ui/badge/Badge";
-import Button from "@/components/ui/button/Button";
 import {
-  Table,
-  TableBody,
   TableCell,
-  TableHeader,
   TableRow,
 } from "@/components/ui/table";
 import { getAuthSession } from "@/services/authSession";
 import { MR, deleteMR, fetchMRsList, getMRImageUrl } from "@/services/mrsApi";
 import Image from "next/image";
-import Link from "next/link";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 
-function StatusBadge({ isActive }: { isActive: number }) {
-  return (
-    <Badge size="sm" color={isActive === 1 ? "success" : "error"}>
-      {isActive === 1 ? "Active" : "Inactive"}
-    </Badge>
-  );
+type MRSortKey =
+  | "name"
+  | "mobile"
+  | "designation"
+  | "city"
+  | "connected_dr"
+  | "connected_mr"
+  | "last_login"
+  | "status";
+
+function getMRSortValue(mr: MR, key: MRSortKey) {
+  switch (key) {
+    case "name":
+      return mr.name;
+    case "mobile":
+      return mr.mobile;
+    case "designation":
+      return mr.designation ?? "";
+    case "city":
+      return mr.city ?? "";
+    case "connected_dr":
+      return mr.connected_doctors_count ?? 0;
+    case "connected_mr":
+      return mr.connected_mr_count ?? 0;
+    case "last_login":
+      return mr.last_login ?? "";
+    case "status":
+      return mr.is_active;
+    default:
+      return "";
+  }
 }
 
 export default function MRCrud() {
@@ -33,6 +63,14 @@ export default function MRCrud() {
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [mrToDelete, setMrToDelete] = useState<MR | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [cityFilter, setCityFilter] = useState("all");
+  const [designationFilter, setDesignationFilter] = useState("all");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const [sortKey, setSortKey] = useState<MRSortKey>("name");
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
 
   const loadMRs = useCallback(async () => {
     const session = getAuthSession();
@@ -60,6 +98,83 @@ export default function MRCrud() {
   useEffect(() => {
     loadMRs();
   }, [loadMRs]);
+
+  const cityOptions = useMemo(() => {
+    const cities = mrs
+      .map((mr) => mr.city?.trim())
+      .filter((city): city is string => Boolean(city));
+
+    return Array.from(new Set(cities)).sort((a, b) => a.localeCompare(b));
+  }, [mrs]);
+
+  const designationOptions = useMemo(() => {
+    const designations = mrs
+      .map((mr) => mr.designation?.trim())
+      .filter((designation): designation is string => Boolean(designation));
+
+    return Array.from(new Set(designations)).sort((a, b) => a.localeCompare(b));
+  }, [mrs]);
+
+  const activeCount = mrs.filter((mr) => mr.is_active === 1).length;
+  const inactiveCount = mrs.length - activeCount;
+
+  const filteredMRs = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+
+    return mrs.filter((mr) => {
+      const matchesSearch =
+        !query ||
+        [
+          mr.name,
+          mr.mobile,
+          mr.email,
+          mr.city,
+          mr.headquarters,
+          mr.designation,
+        ].some((field) => field?.toLowerCase().includes(query));
+
+      const matchesStatus =
+        statusFilter === "all" ||
+        (statusFilter === "active" && mr.is_active === 1) ||
+        (statusFilter === "inactive" && mr.is_active !== 1);
+
+      const matchesCity =
+        cityFilter === "all" ||
+        mr.city?.trim().toLowerCase() === cityFilter.toLowerCase();
+
+      const matchesDesignation =
+        designationFilter === "all" ||
+        mr.designation?.trim().toLowerCase() ===
+          designationFilter.toLowerCase();
+
+      return (
+        matchesSearch && matchesStatus && matchesCity && matchesDesignation
+      );
+    });
+  }, [mrs, searchQuery, statusFilter, cityFilter, designationFilter]);
+
+  const sortedMRs = useMemo(() => {
+    const sorted = [...filteredMRs];
+
+    sorted.sort((a, b) =>
+      compareValues(
+        getMRSortValue(a, sortKey),
+        getMRSortValue(b, sortKey),
+        sortDirection
+      )
+    );
+
+    return sorted;
+  }, [filteredMRs, sortKey, sortDirection]);
+
+  const paginatedMRs = useMemo(() => {
+    const start = (page - 1) * pageSize;
+    return sortedMRs.slice(start, start + pageSize);
+  }, [sortedMRs, page, pageSize]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [searchQuery, statusFilter, cityFilter, designationFilter, pageSize]);
 
   const handleDeleteMR = async () => {
     if (!mrToDelete) {
@@ -91,185 +206,181 @@ export default function MRCrud() {
   };
 
   return (
-    <div className="space-y-6">
-      <PageBreadcrumb pageTitle="MR" showTitle={false} />
-
-      <div className="rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
-        <div className="flex items-center justify-center px-6 py-5">
-          <h2 className="w-full text-center text-xl font-semibold text-gray-800 dark:text-white/90">
-            MR
-          </h2>
-        </div>
-
-        <div className="space-y-6 border-t border-gray-100 p-4 dark:border-gray-800 sm:p-6">
-          {error && (
+    <>
+      <AdminListPageLayout
+        pageTitle="MR"
+        createHref="/mr/add"
+        createLabel="Create MR"
+        onRefresh={loadMRs}
+        isLoading={isLoading}
+        total={mrs.length}
+        activeCount={activeCount}
+        inactiveCount={inactiveCount}
+        searchValue={searchQuery}
+        onSearchChange={setSearchQuery}
+        statusFilter={statusFilter}
+        onStatusFilterChange={setStatusFilter}
+        toolbarExtra={
+          <>
+            <select
+              value={cityFilter}
+              onChange={(event) => setCityFilter(event.target.value)}
+              className={filterSelectClass}
+            >
+              <option value="all">All Cities</option>
+              {cityOptions.map((city) => (
+                <option key={city} value={city}>
+                  {city}
+                </option>
+              ))}
+            </select>
+            <select
+              value={designationFilter}
+              onChange={(event) => setDesignationFilter(event.target.value)}
+              className={filterSelectClass}
+            >
+              <option value="all">All Designations</option>
+              {designationOptions.map((designation) => (
+                <option key={designation} value={designation}>
+                  {designation}
+                </option>
+              ))}
+            </select>
+          </>
+        }
+        error={
+          error ? (
             <Alert variant="error" title="Unable to load MRs" message={error} />
-          )}
+          ) : undefined
+        }
+        footer={
+          <AdminListPagination
+            page={page}
+            pageSize={pageSize}
+            totalItems={sortedMRs.length}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+            isLoading={isLoading}
+          />
+        }
+      >
+        <AdminListTable
+          columns={[
+            { key: "sr_no", label: "Sr. No", align: "center" },
+            { key: "name", label: "Name", sortable: true, align: "center" },
+            { key: "mobile", label: "Mobile", sortable: true, align: "center" },
+            {
+              key: "designation",
+              label: "Designation",
+              sortable: true,
+              align: "center",
+            },
+            { key: "city", label: "City", sortable: true, align: "center" },
+            {
+              key: "connected_dr",
+              label: "Connected DR",
+              sortable: true,
+              align: "center",
+            },
+            {
+              key: "connected_mr",
+              label: "Connected MR",
+              sortable: true,
+              align: "center",
+            },
+            {
+              key: "last_login",
+              label: "Last Login",
+              sortable: true,
+              align: "center",
+            },
+            { key: "status", label: "Status", sortable: true, align: "center" },
+            { key: "actions", label: "Actions", align: "center" },
+          ]}
+          colSpan={10}
+          isLoading={isLoading}
+          isEmpty={!isLoading && sortedMRs.length === 0}
+          loadingMessage="Loading MRs..."
+          emptyMessage="No MRs found."
+          sortKey={sortKey}
+          sortDirection={sortDirection}
+          onSort={(key) =>
+            handleSortChange(
+              sortKey,
+              sortDirection,
+              key,
+              setSortKey,
+              setSortDirection
+            )
+          }
+        >
+          {paginatedMRs.map((mr, index) => {
+            const imageUrl = getMRImageUrl(mr.profile_picture);
+            const serialNumber = (page - 1) * pageSize + index + 1;
 
-          <div className="flex items-center justify-between gap-4">
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              {isLoading
-                ? "Loading MRs..."
-                : `${mrs.length} MR${mrs.length === 1 ? "" : "s"} listed`}
-            </p>
-            <Link href="/mr/add">
-              <Button size="sm">Add MR</Button>
-            </Link>
-          </div>
-
-          <div className="overflow-hidden rounded-xl border border-gray-200 dark:border-white/[0.05]">
-            <div className="w-full">
-              <Table className="table-fixed w-full">
-                <TableHeader className="border-b border-gray-100 dark:border-white/[0.05]">
-                  <TableRow>
-                    <TableCell
-                      isHeader
-                      className="w-[16%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
-                    >
-                      Name
-                    </TableCell>
-                    <TableCell
-                      isHeader
-                      className="w-[11%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
-                    >
-                      Mobile
-                    </TableCell>
-                    <TableCell
-                      isHeader
-                      className="w-[16%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
-                    >
-                      Email
-                    </TableCell>
-                    <TableCell
-                      isHeader
-                      className="w-[12%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
-                    >
-                      Designation
-                    </TableCell>
-                    <TableCell
-                      isHeader
-                      className="w-[12%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
-                    >
-                      Headquarters
-                    </TableCell>
-                    <TableCell
-                      isHeader
-                      className="w-[10%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
-                    >
-                      City
-                    </TableCell>
-                    <TableCell
-                      isHeader
-                      className="w-[8%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
-                    >
-                      Status
-                    </TableCell>
-                    <TableCell
-                      isHeader
-                      className="w-[14%] px-2 py-2.5 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400"
-                    >
-                      Actions
-                    </TableCell>
-                  </TableRow>
-                </TableHeader>
-                <TableBody className="divide-y divide-gray-100 dark:divide-white/[0.05]">
-                  {isLoading ? (
-                    <TableRow>
-                      <TableCell
-                        colSpan={8}
-                        className="px-5 py-8 text-center text-sm text-gray-500 dark:text-gray-400"
-                      >
-                        Loading MRs...
-                      </TableCell>
-                    </TableRow>
-                  ) : mrs.length === 0 ? (
-                    <TableRow>
-                      <TableCell
-                        colSpan={8}
-                        className="px-5 py-8 text-center text-sm text-gray-500 dark:text-gray-400"
-                      >
-                        No MRs found. Click &quot;Add MR&quot; to create one.
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    mrs.map((mr) => {
-                      const imageUrl = getMRImageUrl(mr.profile_picture);
-
-                      return (
-                        <TableRow key={mr.id}>
-                          <TableCell className="px-2 py-3 text-start text-theme-sm text-gray-700 dark:text-gray-300">
-                            <div className="flex min-w-0 items-center gap-2">
-                              {imageUrl ? (
-                                <Image
-                                  src={imageUrl}
-                                  alt={mr.name}
-                                  width={32}
-                                  height={32}
-                                  className="h-8 w-8 shrink-0 rounded-full object-cover"
-                                  unoptimized
-                                />
-                              ) : (
-                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-400">
-                                  {mr.name.charAt(0).toUpperCase()}
-                                </div>
-                              )}
-                              <span className="truncate" title={mr.name}>
-                                {mr.name}
-                              </span>
-                            </div>
-                          </TableCell>
-                          <TableCell className="px-2 py-3 text-start text-theme-sm text-gray-700 dark:text-gray-300">
-                            <span className="truncate block" title={mr.mobile}>
-                              {mr.mobile}
-                            </span>
-                          </TableCell>
-                          <TableCell className="px-2 py-3 text-start text-theme-sm text-gray-700 dark:text-gray-300">
-                            <span className="truncate block" title={mr.email ?? "-"}>
-                              {mr.email ?? "-"}
-                            </span>
-                          </TableCell>
-                          <TableCell className="px-2 py-3 text-start text-theme-sm text-gray-700 dark:text-gray-300">
-                            <span
-                              className="truncate block"
-                              title={mr.designation ?? "-"}
-                            >
-                              {mr.designation ?? "-"}
-                            </span>
-                          </TableCell>
-                          <TableCell className="px-2 py-3 text-start text-theme-sm text-gray-700 dark:text-gray-300">
-                            <span
-                              className="truncate block"
-                              title={mr.headquarters ?? "-"}
-                            >
-                              {mr.headquarters ?? "-"}
-                            </span>
-                          </TableCell>
-                          <TableCell className="px-2 py-3 text-start text-theme-sm text-gray-700 dark:text-gray-300">
-                            <span className="truncate block" title={mr.city ?? "-"}>
-                              {mr.city ?? "-"}
-                            </span>
-                          </TableCell>
-                          <TableCell className="px-2 py-3">
-                            <StatusBadge isActive={mr.is_active} />
-                          </TableCell>
-                          <TableCell className="px-2 py-3 overflow-visible">
-                            <TableRowActions
-                              editHref={`/mr/${mr.id}/edit`}
-                              viewHref={`/mr/${mr.id}`}
-                              onDelete={() => setMrToDelete(mr)}
-                              deleteDisabled={deletingId === mr.id}
-                            />
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })
-                  )}
-                </TableBody>
-              </Table>
-            </div>
-          </div>
-        </div>
-      </div>
+            return (
+              <TableRow key={mr.id}>
+                <TableCell className={centeredCellClass}>
+                  {serialNumber}
+                </TableCell>
+                <TableCell className={centeredCellClass}>
+                  <div className="flex min-w-0 items-center justify-center gap-2">
+                    {imageUrl ? (
+                      <Image
+                        src={imageUrl}
+                        alt={mr.name}
+                        width={32}
+                        height={32}
+                        className="h-8 w-8 shrink-0 rounded-full object-cover"
+                        unoptimized
+                      />
+                    ) : (
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-400">
+                        {mr.name.charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                    <span className="truncate font-medium" title={mr.name}>
+                      {mr.name}
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell className={centeredCellClass}>{mr.mobile}</TableCell>
+                <TableCell className={centeredCellClass}>
+                  {mr.designation ?? "-"}
+                </TableCell>
+                <TableCell className={centeredCellClass}>
+                  {mr.city ?? "-"}
+                </TableCell>
+                <TableCell className={centeredCellClass}>
+                  {mr.connected_doctors_count ?? 0}
+                </TableCell>
+                <TableCell className={centeredCellClass}>
+                  {mr.connected_mr_count ?? 0}
+                </TableCell>
+                <TableCell className={centeredCellClass}>
+                  {mr.last_login ?? "-"}
+                </TableCell>
+                <TableCell className={centeredCellClass}>
+                  <ClickableStatusBadge
+                    isActive={mr.is_active}
+                    onClick={() => toggleStatusFilter(mr.is_active, setStatusFilter)}
+                  />
+                </TableCell>
+                <TableCell className={centeredCellClass}>
+                  <div className="flex justify-center">
+                    <TableRowActions
+                      viewHref={`/mr/${mr.id}`}
+                      editHref={`/mr/${mr.id}/edit`}
+                      onDelete={() => setMrToDelete(mr)}
+                      deleteDisabled={deletingId === mr.id}
+                    />
+                  </div>
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </AdminListTable>
+      </AdminListPageLayout>
 
       <ConfirmDialog
         isOpen={Boolean(mrToDelete)}
@@ -286,6 +397,6 @@ export default function MRCrud() {
         onConfirm={handleDeleteMR}
         isConfirmLoading={deletingId !== null}
       />
-    </div>
+    </>
   );
 }
