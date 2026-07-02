@@ -13,6 +13,7 @@ import {
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 import TableRowActions from "@/components/common/TableRowActions";
 import Alert from "@/components/ui/alert/Alert";
+import { formatDisplayDate } from "@/utils/dateUtils";
 import {
   TableCell,
   TableRow,
@@ -24,7 +25,6 @@ import {
   deleteNews,
   fetchNewsList,
 } from "@/services/newsApi";
-import Link from "next/link";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 
 type NewsSortKey =
@@ -192,15 +192,6 @@ export default function NewsCrud() {
         searchValue={searchQuery}
         onSearchChange={setSearchQuery}
         showStatusFilter={false}
-        secondaryAction={
-          <Link
-            href="/news/add"
-            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs transition hover:bg-brand-600"
-          >
-            <i className="fa-solid fa-wand-magic-sparkles" />
-            Create with AI
-          </Link>
-        }
         toolbarExtra={
           <>
             <select
@@ -316,7 +307,7 @@ export default function NewsCrud() {
                   {item.created_by ?? "-"}
                 </TableCell>
                 <TableCell className={centeredCellClass}>
-                  {item.created_on}
+                  {formatDisplayDate(item.created_on)}
                 </TableCell>
                 <TableCell className={centeredCellClass}>
                   {item.doctor_view_count ?? 0}

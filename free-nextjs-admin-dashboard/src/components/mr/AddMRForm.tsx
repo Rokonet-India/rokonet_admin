@@ -77,8 +77,9 @@ export default function AddMRForm() {
       formId={FORM_ID}
       hideEntityBreadcrumb
       isSubmitting={isSubmitting}
-      submitLabel="Create"
-      submittingLabel="Creating..."
+      showFooterActions
+      submitLabel="Save"
+      submittingLabel="Saving..."
       onSubmit={handleSubmit}
       error={
         error ? (

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDisplayDate } from "@/utils/dateUtils";
 import Link from "next/link";
 import React from "react";
 
@@ -61,24 +62,8 @@ export function AdminDetailSection({
   );
 }
 
-function formatAuditDate(value: string | null | undefined) {
-  if (!value) {
-    return "-";
-  }
-
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) {
-    return value;
-  }
-
-  return parsed.toLocaleString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
+function hasAuditValue(value: string | null | undefined) {
+  return value !== null && value !== undefined && String(value).trim() !== "";
 }
 
 interface AdminDetailViewLayoutProps {
@@ -125,6 +110,11 @@ export default function AdminDetailViewLayout({
   footerExtra,
 }: AdminDetailViewLayoutProps) {
   const isActiveStatus = isActive === 1;
+  const showCreatedAudit =
+    hasAuditValue(createdBy) && hasAuditValue(createdOn);
+  const showUpdatedAudit =
+    hasAuditValue(updatedBy) && hasAuditValue(updatedOn);
+  const showAuditFooter = showCreatedAudit || showUpdatedAudit;
 
   return (
     <div className="space-y-4">
@@ -188,10 +178,10 @@ export default function AdminDetailViewLayout({
                 type="button"
                 onClick={onToggleActive}
                 disabled={isLoading || isTogglingActive}
-                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${
                   isActiveStatus
-                    ? "bg-success-500 hover:bg-success-600"
-                    : "bg-gray-500 hover:bg-gray-600"
+                    ? "bg-success-500 text-white hover:bg-success-600"
+                    : "bg-gray-200 text-gray-500 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-400 dark:hover:bg-gray-600"
                 }`}
               >
                 <i
@@ -230,16 +220,20 @@ export default function AdminDetailViewLayout({
 
         {footerExtra}
 
-        {!isLoading && (
+        {!isLoading && showAuditFooter ? (
           <div className="flex flex-col gap-2 border-t border-gray-200 px-4 py-3 text-xs text-gray-500 dark:border-gray-800 dark:text-gray-400 sm:flex-row sm:items-center sm:justify-between md:px-6">
-            <p>
-              Created By {createdBy || "-"} On {formatAuditDate(createdOn)}
-            </p>
-            <p>
-              Updated By {updatedBy || "-"} On {formatAuditDate(updatedOn)}
-            </p>
+            {showCreatedAudit ? (
+              <p>
+                Created By {createdBy} On {formatDisplayDate(createdOn, "")}
+              </p>
+            ) : null}
+            {showUpdatedAudit ? (
+              <p>
+                Updated By {updatedBy} On {formatDisplayDate(updatedOn, "")}
+              </p>
+            ) : null}
           </div>
-        )}
+        ) : null}
       </div>
     </div>
   );

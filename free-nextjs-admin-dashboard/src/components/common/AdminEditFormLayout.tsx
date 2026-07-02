@@ -27,18 +27,22 @@ export function AdminEditFormField({
 
 export function AdminEditFormSection({
   title,
+  hideTitle = false,
   children,
 }: {
-  title: string;
+  title?: string;
+  hideTitle?: boolean;
   children: ReactNode;
 }) {
   return (
     <div className="border-t border-gray-200 px-4 py-5 first:border-t-0 dark:border-gray-800 md:px-6">
-      <div className="mb-5 border-l-4 border-success-500 pl-3">
-        <h3 className="text-base font-semibold text-gray-800 dark:text-white/90">
-          {title}
-        </h3>
-      </div>
+      {!hideTitle && title ? (
+        <div className="mb-5 border-l-4 border-success-500 pl-3">
+          <h3 className="text-base font-semibold text-gray-800 dark:text-white/90">
+            {title}
+          </h3>
+        </div>
+      ) : null}
       {children}
     </div>
   );
@@ -46,30 +50,34 @@ export function AdminEditFormSection({
 
 export function AdminEditFormSubSection({
   title,
+  hideTitle = false,
   onClear,
   children,
 }: {
-  title: string;
+  title?: string;
+  hideTitle?: boolean;
   onClear?: () => void;
   children: ReactNode;
 }) {
   return (
     <div className="mb-6 last:mb-0">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">
-          {title}
-        </h4>
-        {onClear ? (
-          <button
-            type="button"
-            onClick={onClear}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800"
-          >
-            <i className="fa-solid fa-eraser" />
-            Clear
-          </button>
-        ) : null}
-      </div>
+      {!hideTitle && title ? (
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            {title}
+          </h4>
+          {onClear ? (
+            <button
+              type="button"
+              onClick={onClear}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600 transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800"
+            >
+              <i className="fa-solid fa-eraser" />
+              Clear
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {children}
       </div>

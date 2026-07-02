@@ -1,5 +1,6 @@
 import { CrudEntityConfig } from "@/components/crud/types";
 import { Doctor, MR, News } from "@/data/dummyData";
+import { formatDisplayDate } from "@/utils/dateUtils";
 
 export const doctorConfig: CrudEntityConfig<Doctor> = {
   key: "doctor",
@@ -133,7 +134,11 @@ export const newsConfig: CrudEntityConfig<News> = {
     { key: "title", label: "Title" },
     { key: "category", label: "Category" },
     { key: "author", label: "Author" },
-    { key: "publishedDate", label: "Published Date" },
+    {
+      key: "publishedDate",
+      label: "Published Date",
+      render: (value) => formatDisplayDate(String(value ?? "")),
+    },
     {
       key: "summary",
       label: "Summary",

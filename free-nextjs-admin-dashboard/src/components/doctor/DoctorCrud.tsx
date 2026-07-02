@@ -20,6 +20,7 @@ import {
   fetchDoctorsList,
   getDoctorImageUrl,
 } from "@/services/doctorsApi";
+import { updateActiveStatus } from "@/services/commonApi";
 import Image from "next/image";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -30,7 +31,6 @@ type DoctorSortKey =
   | "city"
   | "connected_dr"
   | "connected_mr"
-  | "last_login"
   | "status";
 
 const cellClass =
@@ -39,9 +39,11 @@ const cellClass =
 function StatusBadge({
   isActive,
   onClick,
+  disabled = false,
 }: {
   isActive: number;
   onClick: () => void;
+  disabled?: boolean;
 }) {
   const isActiveStatus = isActive === 1;
 
@@ -49,11 +51,16 @@ function StatusBadge({
     <button
       type="button"
       onClick={onClick}
-      className="cursor-pointer transition hover:opacity-80"
-      title={`Filter by ${isActiveStatus ? "Active" : "Inactive"}`}
+      disabled={disabled}
+      className="cursor-pointer transition hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
+      title={
+        disabled
+          ? "Updating status..."
+          : `Click to mark as ${isActiveStatus ? "Inactive" : "Active"}`
+      }
     >
       <Badge size="sm" color={isActiveStatus ? "success" : "error"}>
-        {isActiveStatus ? "Active" : "Inactive"}
+        {disabled ? "Updating..." : isActiveStatus ? "Active" : "Inactive"}
       </Badge>
     </button>
   );
@@ -93,8 +100,6 @@ function getDoctorSortValue(doctor: Doctor, key: DoctorSortKey) {
       return doctor.connected_doctors_count ?? 0;
     case "connected_mr":
       return doctor.connected_mr_count ?? 0;
-    case "last_login":
-      return doctor.last_login ?? "";
     case "status":
       return doctor.is_active;
     default:
@@ -108,6 +113,7 @@ export default function DoctorCrud() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [togglingId, setTogglingId] = useState<number | null>(null);
   const [doctorToDelete, setDoctorToDelete] = useState<Doctor | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -237,9 +243,37 @@ export default function DoctorCrud() {
     setSortDirection("asc");
   };
 
-  const handleStatusClick = (isActive: number) => {
-    const target = isActive === 1 ? "active" : "inactive";
-    setStatusFilter((current) => (current === target ? "all" : target));
+  const handleToggleStatus = async (doctor: Doctor) => {
+    const session = getAuthSession();
+
+    if (!session?.userId) {
+      setError("Please sign in to update doctor status.");
+      return;
+    }
+
+    const nextIsActive = doctor.is_active === 1 ? 0 : 1;
+
+    setTogglingId(doctor.id);
+    setError("");
+
+    try {
+      await updateActiveStatus(
+        { user_id: doctor.id, is_active: nextIsActive },
+        session.accessToken
+      );
+
+      setDoctors((current) =>
+        current.map((item) =>
+          item.id === doctor.id ? { ...item, is_active: nextIsActive } : item
+        )
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to update doctor status."
+      );
+    } finally {
+      setTogglingId(null);
+    }
   };
 
   const handleDeleteDoctor = async () => {
@@ -357,16 +391,10 @@ export default function DoctorCrud() {
               sortable: true,
               align: "center",
             },
-            {
-              key: "last_login",
-              label: "Last Login",
-              sortable: true,
-              align: "center",
-            },
             { key: "status", label: "Status", sortable: true, align: "center" },
             { key: "actions", label: "Actions", align: "center" },
           ]}
-          colSpan={10}
+          colSpan={9}
           isLoading={isLoading}
           isEmpty={!isLoading && sortedDoctors.length === 0}
           loadingMessage="Loading doctors..."
@@ -415,12 +443,10 @@ export default function DoctorCrud() {
                   {doctor.connected_mr_count ?? 0}
                 </TableCell>
                 <TableCell className={cellClass}>
-                  {doctor.last_login ?? "-"}
-                </TableCell>
-                <TableCell className={cellClass}>
                   <StatusBadge
                     isActive={doctor.is_active}
-                    onClick={() => handleStatusClick(doctor.is_active)}
+                    disabled={togglingId === doctor.id}
+                    onClick={() => handleToggleStatus(doctor)}
                   />
                 </TableCell>
                 <TableCell className={cellClass}>

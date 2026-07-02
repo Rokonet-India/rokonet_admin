@@ -6,7 +6,6 @@ import AdminDetailViewLayout, {
 } from "@/components/common/AdminDetailViewLayout";
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 import Alert from "@/components/ui/alert/Alert";
-import Badge from "@/components/ui/badge/Badge";
 import { getAuthSession } from "@/services/authSession";
 import {
   NewsViewResponse,
@@ -118,10 +117,7 @@ export default function NewsView({ newsId }: NewsViewProps) {
         {news ? (
           <>
             <div className="border-b border-gray-200 px-4 py-5 dark:border-gray-800 md:px-6">
-              <Badge size="sm" color="info">
-                {news.category}
-              </Badge>
-              <p className="mt-3 text-lg font-semibold text-gray-800 dark:text-white/90">
+              <p className="text-lg font-semibold text-gray-800 dark:text-white/90">
                 {news.title}
               </p>
             </div>
@@ -136,7 +132,10 @@ export default function NewsView({ newsId }: NewsViewProps) {
                 label="Doctor Views"
                 value={news.doctor_view_count}
               />
-              <AdminDetailField label="Created On" value={news.created_on} />
+              <AdminDetailField
+                label="Share Count"
+                value={news.share_count ?? 0}
+              />
             </AdminDetailSection>
 
             <AdminDetailSection

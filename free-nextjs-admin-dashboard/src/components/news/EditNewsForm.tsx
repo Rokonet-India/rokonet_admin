@@ -5,10 +5,9 @@ import AdminEditFormLayout, {
   AdminEditFormSection,
   AdminEditFormSubSection,
 } from "@/components/common/AdminEditFormLayout";
-import Input from "@/components/form/input/InputField";
-import TextArea from "@/components/form/input/TextArea";
 import Alert from "@/components/ui/alert/Alert";
 import Button from "@/components/ui/button/Button";
+import NewsCategorySelect from "@/components/news/NewsCategorySelect";
 import { getAuthSession } from "@/services/authSession";
 import {
   NewsViewResponse,
@@ -28,20 +27,14 @@ const FORM_ID = "update-news-form";
 export default function EditNewsForm({ newsId }: EditNewsFormProps) {
   const router = useRouter();
   const [news, setNews] = useState<NewsViewResponse | null>(null);
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
   const [category, setCategory] = useState("");
-  const [sourceArticleLink, setSourceArticleLink] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
   const applyNewsData = (data: NewsViewResponse) => {
     setNews(data);
-    setTitle(data.title);
-    setDescription(data.description);
     setCategory(data.category || "");
-    setSourceArticleLink(data.source_article_link || "");
   };
 
   const loadNews = useCallback(async () => {
@@ -83,8 +76,8 @@ export default function EditNewsForm({ newsId }: EditNewsFormProps) {
     event.preventDefault();
     setError("");
 
-    if (!title.trim() || !description.trim()) {
-      setError("Please fill in title and description.");
+    if (!category.trim()) {
+      setError("Please select a category.");
       return;
     }
 
@@ -102,10 +95,10 @@ export default function EditNewsForm({ newsId }: EditNewsFormProps) {
       await updateNews({
         admin_id: adminId,
         news_id: news.id,
-        title: title.trim(),
-        description: description.trim(),
-        category: category.trim() || undefined,
-        source_article_link: sourceArticleLink.trim() || undefined,
+        title: news.title,
+        description: news.description,
+        category: category.trim(),
+        source_article_link: news.source_article_link || undefined,
       });
 
       router.push(`/news/${news.id}`);
@@ -175,52 +168,10 @@ export default function EditNewsForm({ newsId }: EditNewsFormProps) {
         ) : undefined
       }
     >
-      <AdminEditFormSection title="News Details">
-        <AdminEditFormSubSection
-          title="Basic Information"
-          onClear={() => {
-            setTitle("");
-            setCategory("");
-            setSourceArticleLink("");
-          }}
-        >
-          <AdminEditFormField label="Title" required className="lg:col-span-2">
-            <Input
-              type="text"
-              placeholder="News title"
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-            />
-          </AdminEditFormField>
-          <AdminEditFormField label="Category">
-            <Input
-              type="text"
-              placeholder="Category"
-              value={category}
-              onChange={(event) => setCategory(event.target.value)}
-            />
-          </AdminEditFormField>
-          <AdminEditFormField label="Source Article Link">
-            <Input
-              type="url"
-              placeholder="https://example.com/article"
-              value={sourceArticleLink}
-              onChange={(event) => setSourceArticleLink(event.target.value)}
-            />
-          </AdminEditFormField>
-        </AdminEditFormSubSection>
-
-        <AdminEditFormSubSection
-          title="Content"
-          onClear={() => setDescription("")}
-        >
-          <AdminEditFormField label="Description" required className="lg:col-span-4">
-            <TextArea
-              rows={14}
-              placeholder="Full news content"
-              value={description}
-              onChange={setDescription}
-            />
+      <AdminEditFormSection hideTitle>
+        <AdminEditFormSubSection hideTitle>
+          <AdminEditFormField label="Category" className="lg:col-span-2">
+            <NewsCategorySelect value={category} onChange={setCategory} />
           </AdminEditFormField>
         </AdminEditFormSubSection>
       </AdminEditFormSection>

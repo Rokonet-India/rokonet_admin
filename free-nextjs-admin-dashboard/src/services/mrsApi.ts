@@ -52,6 +52,14 @@ export interface MRViewResponse extends MR {
   job_count?: number;
   tour_plan_count?: number;
   sample_count?: number;
+  news_view_count?: number | null;
+  news_share_count?: number | null;
+  jobs_view_count?: number | null;
+  jobs_share_count?: number | null;
+  samples_view_count?: number | null;
+  samples_share_count?: number | null;
+  requirement_view_count?: number | null;
+  requirement_share_count?: number | null;
   last_login?: string | null;
   active_sessions?: ActiveSession[];
   message?: string;
@@ -181,6 +189,36 @@ export async function deleteMR(
 
   if (!response.ok || data.status !== "success") {
     throw new Error(data.message || "Failed to delete MR");
+  }
+
+  return data;
+}
+
+export interface ToggleMRStatusPayload {
+  admin_id: number;
+  user_id: number;
+  is_active: number;
+}
+
+export interface ToggleMRStatusResponse {
+  status: string;
+  message?: string;
+}
+
+export async function toggleMRStatus(
+  payload: ToggleMRStatusPayload,
+  _accessToken?: string
+): Promise<ToggleMRStatusResponse> {
+  const { response, data } = await authFetchJson<ToggleMRStatusResponse>(
+    `${API_BASE_URL}${apiEndpoints.admin.mrsToggleStatus}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }
+  );
+
+  if (!response.ok || data.status !== "success") {
+    throw new Error(data.message || "Failed to update MR status");
   }
 
   return data;

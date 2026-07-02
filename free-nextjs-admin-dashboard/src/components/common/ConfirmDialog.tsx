@@ -34,10 +34,18 @@ export default function ConfirmDialog({
       ? "bg-error-500 text-white shadow-theme-xs hover:bg-error-600 disabled:bg-error-200"
       : "";
 
+  const handleClose = () => {
+    if (isConfirmLoading) {
+      return;
+    }
+
+    onCancel();
+  };
+
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onCancel}
+      onClose={handleClose}
       blurBackdrop={false}
       className="max-w-[480px] p-6 lg:p-8"
     >
@@ -56,7 +64,7 @@ export default function ConfirmDialog({
           <Button
             size="sm"
             variant="outline"
-            onClick={onCancel}
+            onClick={handleClose}
             disabled={isConfirmLoading}
           >
             {cancelText}

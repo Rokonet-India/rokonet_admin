@@ -1,6 +1,7 @@
 "use client";
 
 import { AdminUser } from "@/services/adminProfileApi";
+import { formatDisplayDate } from "@/utils/dateUtils";
 import React from "react";
 
 function displayValue(value: string | null | undefined, isLoading: boolean) {
@@ -94,7 +95,10 @@ export default function UserInfoCard({
                 Date of Birth
               </p>
               <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                {displayValue(user?.dob, isLoading)}
+                {displayValue(
+                  user?.dob ? formatDisplayDate(user.dob) : null,
+                  isLoading
+                )}
               </p>
             </div>
 
@@ -121,7 +125,10 @@ export default function UserInfoCard({
                 Member Since
               </p>
               <p className="text-sm font-medium text-gray-800 dark:text-white/90">
-                {displayValue(user?.created_on, isLoading)}
+                {displayValue(
+                  user?.created_on ? formatDisplayDate(user.created_on) : null,
+                  isLoading
+                )}
               </p>
             </div>
           </div>

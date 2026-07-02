@@ -7,20 +7,25 @@ import AdminListPagination from "@/components/common/AdminListPagination";
 import AdminListTable from "@/components/common/AdminListTable";
 import {
   centeredCellClass,
-  ClickableStatusBadge,
   compareValues,
   handleSortChange,
-  toggleStatusFilter,
 } from "@/components/common/adminListUtils";
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 import TableRowActions from "@/components/common/TableRowActions";
 import Alert from "@/components/ui/alert/Alert";
+import Badge from "@/components/ui/badge/Badge";
 import {
   TableCell,
   TableRow,
 } from "@/components/ui/table";
 import { getAuthSession } from "@/services/authSession";
-import { MR, deleteMR, fetchMRsList, getMRImageUrl } from "@/services/mrsApi";
+import {
+  MR,
+  deleteMR,
+  fetchMRsList,
+  getMRImageUrl,
+} from "@/services/mrsApi";
+import { updateActiveStatus } from "@/services/commonApi";
 import Image from "next/image";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -31,8 +36,37 @@ type MRSortKey =
   | "city"
   | "connected_dr"
   | "connected_mr"
-  | "last_login"
   | "status";
+
+function StatusBadge({
+  isActive,
+  onClick,
+  disabled = false,
+}: {
+  isActive: number;
+  onClick: () => void;
+  disabled?: boolean;
+}) {
+  const isActiveStatus = isActive === 1;
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className="cursor-pointer transition hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50"
+      title={
+        disabled
+          ? "Updating status..."
+          : `Click to mark as ${isActiveStatus ? "Inactive" : "Active"}`
+      }
+    >
+      <Badge size="sm" color={isActiveStatus ? "success" : "error"}>
+        {disabled ? "Updating..." : isActiveStatus ? "Active" : "Inactive"}
+      </Badge>
+    </button>
+  );
+}
 
 function getMRSortValue(mr: MR, key: MRSortKey) {
   switch (key) {
@@ -48,8 +82,6 @@ function getMRSortValue(mr: MR, key: MRSortKey) {
       return mr.connected_doctors_count ?? 0;
     case "connected_mr":
       return mr.connected_mr_count ?? 0;
-    case "last_login":
-      return mr.last_login ?? "";
     case "status":
       return mr.is_active;
     default:
@@ -62,6 +94,7 @@ export default function MRCrud() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [togglingId, setTogglingId] = useState<number | null>(null);
   const [mrToDelete, setMrToDelete] = useState<MR | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -176,6 +209,39 @@ export default function MRCrud() {
     setPage(1);
   }, [searchQuery, statusFilter, cityFilter, designationFilter, pageSize]);
 
+  const handleToggleStatus = async (mr: MR) => {
+    const session = getAuthSession();
+
+    if (!session?.userId) {
+      setError("Please sign in to update MR status.");
+      return;
+    }
+
+    const nextIsActive = mr.is_active === 1 ? 0 : 1;
+
+    setTogglingId(mr.id);
+    setError("");
+
+    try {
+      await updateActiveStatus(
+        { user_id: mr.id, is_active: nextIsActive },
+        session.accessToken
+      );
+
+      setMRs((current) =>
+        current.map((item) =>
+          item.id === mr.id ? { ...item, is_active: nextIsActive } : item
+        )
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to update MR status."
+      );
+    } finally {
+      setTogglingId(null);
+    }
+  };
+
   const handleDeleteMR = async () => {
     if (!mrToDelete) {
       return;
@@ -288,16 +354,10 @@ export default function MRCrud() {
               sortable: true,
               align: "center",
             },
-            {
-              key: "last_login",
-              label: "Last Login",
-              sortable: true,
-              align: "center",
-            },
             { key: "status", label: "Status", sortable: true, align: "center" },
             { key: "actions", label: "Actions", align: "center" },
           ]}
-          colSpan={10}
+          colSpan={9}
           isLoading={isLoading}
           isEmpty={!isLoading && sortedMRs.length === 0}
           loadingMessage="Loading MRs..."
@@ -358,12 +418,10 @@ export default function MRCrud() {
                   {mr.connected_mr_count ?? 0}
                 </TableCell>
                 <TableCell className={centeredCellClass}>
-                  {mr.last_login ?? "-"}
-                </TableCell>
-                <TableCell className={centeredCellClass}>
-                  <ClickableStatusBadge
+                  <StatusBadge
                     isActive={mr.is_active}
-                    onClick={() => toggleStatusFilter(mr.is_active, setStatusFilter)}
+                    disabled={togglingId === mr.id}
+                    onClick={() => handleToggleStatus(mr)}
                   />
                 </TableCell>
                 <TableCell className={centeredCellClass}>

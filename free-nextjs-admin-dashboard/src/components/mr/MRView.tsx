@@ -1,6 +1,7 @@
 "use client";
 
 import ActiveSessionsSection from "@/components/common/ActiveSessionsSection";
+import ActivityStatsSection from "@/components/common/ActivityStatsSection";
 import AdminDetailViewLayout, {
   AdminDetailField,
   AdminDetailSection,
@@ -14,9 +15,10 @@ import {
   MRViewResponse,
   deleteMR,
   fetchMRView,
-  updateMR,
 } from "@/services/mrsApi";
+import { updateActiveStatus } from "@/services/commonApi";
 import { formatDisplayName } from "@/components/common/adminListUtils";
+import { formatDisplayDate } from "@/utils/dateUtils";
 import { useRouter } from "next/navigation";
 import React, { useCallback, useEffect, useState } from "react";
 
@@ -74,9 +76,8 @@ export default function MRView({ mrId }: MRViewProps) {
     }
 
     const session = getAuthSession();
-    const adminId = session?.userId;
 
-    if (!adminId) {
+    if (!session?.userId) {
       setError("Please sign in to update MR status.");
       return;
     }
@@ -84,26 +85,16 @@ export default function MRView({ mrId }: MRViewProps) {
     setIsTogglingActive(true);
     setError("");
 
+    const nextIsActive = mr.is_active === 1 ? 0 : 1;
+
     try {
-      await updateMR(
-        {
-          admin_id: adminId,
-          user_id: mr.id,
-          name: mr.name,
-          mobile: mr.mobile,
-          email: mr.email || "",
-          role: "mr",
-          headquarters: mr.headquarters,
-          dob: mr.dob,
-          blood_group: mr.blood_group,
-          qualification: mr.qualification,
-          designation: mr.designation,
-          city: mr.city,
-          is_active: mr.is_active === 1 ? 0 : 1,
-        },
+      await updateActiveStatus(
+        { user_id: mr.id, is_active: nextIsActive },
         session.accessToken
       );
-      await loadMR();
+      setMR((current) =>
+        current ? { ...current, is_active: nextIsActive } : current
+      );
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to update MR status."
@@ -168,7 +159,15 @@ export default function MRView({ mrId }: MRViewProps) {
         }
         footerExtra={
           mr?.active_sessions?.length ? (
-            <ActiveSessionsSection sessions={mr.active_sessions} />
+            <ActiveSessionsSection
+              userId={mr.id}
+              sessions={mr.active_sessions}
+              onSessionsChange={(sessions) =>
+                setMR((current) =>
+                  current ? { ...current, active_sessions: sessions } : current
+                )
+              }
+            />
           ) : undefined
         }
       >
@@ -200,7 +199,10 @@ export default function MRView({ mrId }: MRViewProps) {
                 label="Full Name"
                 value={formatDisplayName(mr.name)}
               />
-              <AdminDetailField label="Date of Birth" value={mr.dob} />
+              <AdminDetailField
+                label="Date of Birth"
+                value={formatDisplayDate(mr.dob)}
+              />
               <AdminDetailField label="Blood Group" value={mr.blood_group} />
               <AdminDetailField label="City" value={mr.city} />
               <AdminDetailField label="Headquarters" value={mr.headquarters} />
@@ -233,11 +235,25 @@ export default function MRView({ mrId }: MRViewProps) {
                 label="Connected MRs"
                 value={mr.connected_mr_count}
               />
-              <AdminDetailField label="Jobs" value={mr.job_count} />
               <AdminDetailField label="Tour Plans" value={mr.tour_plan_count} />
-              <AdminDetailField label="Samples" value={mr.sample_count} />
-              <AdminDetailField label="Last Login" value={mr.last_login} />
+              <AdminDetailField
+                label="Last Login"
+                value={formatDisplayDate(mr.last_login)}
+              />
             </AdminDetailSection>
+
+            <ActivityStatsSection
+              stats={{
+                newsViewCount: mr.news_view_count,
+                newsShareCount: mr.news_share_count,
+                jobsViewCount: mr.jobs_view_count,
+                jobsShareCount: mr.jobs_share_count,
+                samplesViewCount: mr.samples_view_count,
+                samplesShareCount: mr.samples_share_count,
+                requirementViewCount: mr.requirement_view_count,
+                requirementShareCount: mr.requirement_share_count,
+              }}
+            />
           </>
         ) : null}
       </AdminDetailViewLayout>

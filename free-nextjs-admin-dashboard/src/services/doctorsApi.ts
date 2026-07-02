@@ -60,6 +60,14 @@ export interface DoctorViewResponse extends Doctor {
   connected_mr_count?: number;
   requirement_count?: number;
   job_count?: number;
+  news_view_count?: number | null;
+  news_share_count?: number | null;
+  jobs_view_count?: number | null;
+  jobs_share_count?: number | null;
+  samples_view_count?: number | null;
+  samples_share_count?: number | null;
+  requirement_view_count?: number | null;
+  requirement_share_count?: number | null;
   last_login?: string | null;
   active_sessions?: ActiveSession[];
   message?: string;
@@ -192,6 +200,36 @@ export async function deleteDoctor(
 
   if (!response.ok || data.status !== "success") {
     throw new Error(data.message || "Failed to delete doctor");
+  }
+
+  return data;
+}
+
+export interface ToggleDoctorStatusPayload {
+  admin_id: number;
+  user_id: number;
+  is_active: number;
+}
+
+export interface ToggleDoctorStatusResponse {
+  status: string;
+  message?: string;
+}
+
+export async function toggleDoctorStatus(
+  payload: ToggleDoctorStatusPayload,
+  _accessToken?: string
+): Promise<ToggleDoctorStatusResponse> {
+  const { response, data } = await authFetchJson<ToggleDoctorStatusResponse>(
+    `${API_BASE_URL}${apiEndpoints.admin.doctorsToggleStatus}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }
+  );
+
+  if (!response.ok || data.status !== "success") {
+    throw new Error(data.message || "Failed to update doctor status");
   }
 
   return data;

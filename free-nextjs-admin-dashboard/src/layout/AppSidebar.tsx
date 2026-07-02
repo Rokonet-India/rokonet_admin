@@ -8,6 +8,8 @@ import {
   GridIcon,
   GroupIcon,
   PieChartIcon,
+  TaskIcon,
+  UserCircleIcon,
   UserIcon,
 } from "../icons/index";
 
@@ -32,6 +34,16 @@ const navItems: NavItem[] = [
     icon: <GroupIcon />,
     name: "MR",
     path: "/mr",
+  },
+  {
+    icon: <UserCircleIcon />,
+    name: "Admins",
+    path: "/admins",
+  },
+  {
+    icon: <TaskIcon />,
+    name: "Jobs",
+    path: "/jobs",
   },
   {
     icon: <DocsIcon />,

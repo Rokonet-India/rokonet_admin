@@ -3,6 +3,26 @@ import { authFetchJson } from "@/services/apiClient";
 
 export type NewsDateFilter = "today" | "this_month";
 
+export interface NewsCategoriesResponse {
+  status: string;
+  categories: string[];
+  count: number;
+  message?: string;
+}
+
+export async function fetchNewsCategories(): Promise<string[]> {
+  const { response, data } = await authFetchJson<NewsCategoriesResponse>(
+    `${API_BASE_URL}${apiEndpoints.common.newsCategories}`,
+    { method: "GET" }
+  );
+
+  if (!response.ok || data.status !== "success") {
+    throw new Error(data.message || "Failed to load news categories");
+  }
+
+  return data.categories ?? [];
+}
+
 export interface NewsItem {
   id: number;
   title: string;
@@ -15,6 +35,7 @@ export interface NewsItem {
   updated_on: string;
   mr_view_count: number | null;
   doctor_view_count: number | null;
+  share_count?: number | null;
 }
 
 export interface NewsListResponse {
@@ -166,6 +187,43 @@ export async function createNews(
 
   if (!response.ok) {
     throw new Error(data.message || "Failed to create news");
+  }
+
+  return data;
+}
+
+export interface NewsAiGenerateSavePayload {
+  admin_id: number;
+  content_text: string;
+  category: string;
+}
+
+export type NewsAiGenerateSaveResponse = NewsItem & {
+  status?: string;
+  message?: string;
+};
+
+export async function generateAndSaveNewsWithAI(
+  payload: NewsAiGenerateSavePayload
+): Promise<NewsAiGenerateSaveResponse> {
+  const { response, data } = await authFetchJson<NewsAiGenerateSaveResponse>(
+    `${API_BASE_URL}${apiEndpoints.admin.newsAiGenerateSave}`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(data.message || "Failed to generate and save news");
+  }
+
+  if (data.status && data.status !== "success" && !data.id) {
+    throw new Error(data.message || "Failed to generate and save news");
+  }
+
+  if (!data.id) {
+    throw new Error(data.message || "Failed to generate and save news");
   }
 
   return data;

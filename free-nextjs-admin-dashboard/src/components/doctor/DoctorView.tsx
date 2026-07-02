@@ -1,6 +1,7 @@
 "use client";
 
 import ActiveSessionsSection from "@/components/common/ActiveSessionsSection";
+import ActivityStatsSection from "@/components/common/ActivityStatsSection";
 import AdminDetailViewLayout, {
   AdminDetailField,
   AdminDetailSection,
@@ -14,9 +15,10 @@ import {
   DoctorViewResponse,
   deleteDoctor,
   fetchDoctorView,
-  updateDoctor,
 } from "@/services/doctorsApi";
+import { updateActiveStatus } from "@/services/commonApi";
 import { formatDisplayName } from "@/components/common/adminListUtils";
+import { formatDisplayDate } from "@/utils/dateUtils";
 import { useRouter } from "next/navigation";
 import React, { useCallback, useEffect, useState } from "react";
 
@@ -74,9 +76,8 @@ export default function DoctorView({ doctorId }: DoctorViewProps) {
     }
 
     const session = getAuthSession();
-    const adminId = session?.userId;
 
-    if (!adminId) {
+    if (!session?.userId) {
       setError("Please sign in to update doctor status.");
       return;
     }
@@ -84,29 +85,16 @@ export default function DoctorView({ doctorId }: DoctorViewProps) {
     setIsTogglingActive(true);
     setError("");
 
+    const nextIsActive = doctor.is_active === 1 ? 0 : 1;
+
     try {
-      await updateDoctor(
-        {
-          admin_id: adminId,
-          user_id: doctor.id,
-          name: doctor.name,
-          mobile: doctor.mobile,
-          email: doctor.email || "",
-          role: "doctor",
-          headquarters: doctor.headquarters,
-          dob: doctor.dob,
-          blood_group: doctor.blood_group,
-          registration_no: doctor.registration_no,
-          clinic_name: doctor.clinic_name,
-          clinic_address: doctor.clinic_address,
-          qualification: doctor.qualification,
-          designation: doctor.designation,
-          city: doctor.city,
-          is_active: doctor.is_active === 1 ? 0 : 1,
-        },
+      await updateActiveStatus(
+        { user_id: doctor.id, is_active: nextIsActive },
         session.accessToken
       );
-      await loadDoctor();
+      setDoctor((current) =>
+        current ? { ...current, is_active: nextIsActive } : current
+      );
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to update doctor status."
@@ -176,7 +164,15 @@ export default function DoctorView({ doctorId }: DoctorViewProps) {
         }
         footerExtra={
           doctor?.active_sessions?.length ? (
-            <ActiveSessionsSection sessions={doctor.active_sessions} />
+            <ActiveSessionsSection
+              userId={doctor.id}
+              sessions={doctor.active_sessions}
+              onSessionsChange={(sessions) =>
+                setDoctor((current) =>
+                  current ? { ...current, active_sessions: sessions } : current
+                )
+              }
+            />
           ) : undefined
         }
       >
@@ -208,7 +204,10 @@ export default function DoctorView({ doctorId }: DoctorViewProps) {
                 label="Full Name"
                 value={formatDisplayName(doctor.name)}
               />
-              <AdminDetailField label="Date of Birth" value={doctor.dob} />
+              <AdminDetailField
+                label="Date of Birth"
+                value={formatDisplayDate(doctor.dob)}
+              />
               <AdminDetailField label="Blood Group" value={doctor.blood_group} />
               <AdminDetailField label="City" value={doctor.city} />
               <AdminDetailField label="Headquarters" value={doctor.headquarters} />
@@ -257,12 +256,23 @@ export default function DoctorView({ doctorId }: DoctorViewProps) {
                 value={doctor.connected_mr_count}
               />
               <AdminDetailField
-                label="Requirements"
-                value={doctor.requirement_count}
+                label="Last Login"
+                value={formatDisplayDate(doctor.last_login)}
               />
-              <AdminDetailField label="Jobs" value={doctor.job_count} />
-              <AdminDetailField label="Last Login" value={doctor.last_login} />
             </AdminDetailSection>
+
+            <ActivityStatsSection
+              stats={{
+                newsViewCount: doctor.news_view_count,
+                newsShareCount: doctor.news_share_count,
+                jobsViewCount: doctor.jobs_view_count,
+                jobsShareCount: doctor.jobs_share_count,
+                samplesViewCount: doctor.samples_view_count,
+                samplesShareCount: doctor.samples_share_count,
+                requirementViewCount: doctor.requirement_view_count,
+                requirementShareCount: doctor.requirement_share_count,
+              }}
+            />
           </>
         ) : null}
       </AdminDetailViewLayout>
