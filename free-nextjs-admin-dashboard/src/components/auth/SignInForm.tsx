@@ -1,31 +1,29 @@
 "use client";
-import Input from "@/components/form/input/InputField";
-import PinInput from "@/components/form/input/PinInput";
-import Label from "@/components/form/Label";
+
+import React, { useEffect, useState } from "react";
 import Button from "@/components/ui/button/Button";
 import Alert from "@/components/ui/alert/Alert";
+import MobileVerificationModal from "@/components/auth/MobileVerificationModal";
+import EnterPinModal from "@/components/auth/EnterPinModal";
 import ForgotPinModal from "@/components/auth/ForgotPinModal";
-import { loginUser } from "@/services/authApi";
-import {
-  isAuthenticated,
-  saveAuthSession,
-  syncAuthCookie,
-} from "@/services/authSession";
-import { isValidPhone, PHONE_ERROR_MESSAGE } from "@/lib/phoneValidation";
+import { isAuthenticated, syncAuthCookie } from "@/services/authSession";
 import { useRouter } from "next/navigation";
-import React, { FormEvent, useEffect, useState } from "react";
+import Image from "next/image";
 
 export default function SignInForm() {
   const router = useRouter();
   const [sessionExpired, setSessionExpired] = useState(false);
+
+  const [showMobileModal, setShowMobileModal] = useState(true);
+  const [showPinModal, setShowPinModal] = useState(false);
   const [showForgotPin, setShowForgotPin] = useState(false);
+  const [verifiedMobile, setVerifiedMobile] = useState("");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const isExpired = params.get("reason") === "session_expired";
     setSessionExpired(isExpired);
 
-    // Remove the ?reason= param from the URL so a refresh doesn't re-show the message
     if (isExpired) {
       const cleanUrl = window.location.pathname;
       window.history.replaceState({}, "", cleanUrl);
@@ -36,159 +34,107 @@ export default function SignInForm() {
       router.replace("/");
     }
   }, [router]);
-  const [mobile, setMobile] = useState("");
-  const [pin, setPin] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setError("");
-    setSuccessMessage("");
+  const handleOpenMobileModal = () => {
+    setShowPinModal(false);
+    setShowForgotPin(false);
+    setShowMobileModal(true);
+  };
 
-    if (!mobile.trim() || pin.length !== 4) {
-      setError("Please enter your mobile number and 4-digit PIN.");
-      return;
-    }
+  const handleMobileVerificationSuccess = (mobile: string) => {
+    setVerifiedMobile(mobile);
+    setShowMobileModal(false);
+    setShowPinModal(true);
+  };
 
-    if (!/^\d{4}$/.test(pin)) {
-      setError("PIN must contain exactly 4 digits.");
-      return;
-    }
+  const handleChangeMobile = () => {
+    setShowPinModal(false);
+    setShowMobileModal(true);
+  };
 
-    if (!isValidPhone(mobile.trim())) {
-      setError(PHONE_ERROR_MESSAGE);
-      return;
-    }
+  const handleOpenForgotPin = () => {
+    setShowPinModal(false);
+    setShowForgotPin(true);
+  };
 
-    setIsSubmitting(true);
-
-    try {
-      const response = await loginUser({
-        mobile: mobile.trim(),
-        pin: pin.trim(),
-      });
-
-      if (response.status !== "success") {
-        setError(response.message || "Login failed. Please try again.");
-        return;
-      }
-
-      saveAuthSession({
-        mobile: mobile.trim(),
-        loggedIn: true,
-        accessToken: response.access_token,
-        refreshToken: response.refresh_token,
-        tokenType: response.token_type,
-        userId: response.id,
-        name: response.name,
-        role: response.role,
-      });
-
-      setSuccessMessage(response.message || "Login successful.");
-      router.push("/");
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Login failed. Please try again."
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
+  const handleClosePinModal = () => {
+    setShowPinModal(false);
+    setShowMobileModal(true);
   };
 
   return (
     <>
       <div className="flex flex-col flex-1 lg:w-1/2 w-full">
-        <div className="flex flex-col justify-center flex-1 w-full max-w-md mx-auto sm:pt-10">
+        <div className="flex flex-col justify-center flex-1 w-full max-w-md mx-auto p-6 sm:p-10">
           <div>
-            <div className="mb-5 sm:mb-8">
+            <div className="mb-6 text-center lg:text-left">
+              <div className="flex justify-center lg:justify-start mb-4">
+                <Image
+                  width={64}
+                  height={64}
+                  src="/images/logo/rokonet-icon.png"
+                  alt="RoKonet"
+                  className="h-16 w-16 object-contain"
+                />
+              </div>
               <h1 className="mb-2 font-semibold text-gray-800 text-title-sm dark:text-white/90 sm:text-title-md">
-                Sign In
+                Welcome to RoKonet
               </h1>
               <p className="text-sm text-gray-500 dark:text-gray-400">
-                Enter your mobile number and PIN to sign in!
+                Click the button below to initiate modal authentication.
               </p>
             </div>
-            <div>
-              {error && (
-                <div className="mb-5">
-                  <Alert variant="error" title="Login failed" message={error} />
-                </div>
-              )}
-              {sessionExpired && !error && (
-                <div className="mb-5">
-                  <Alert
-                    variant="warning"
-                    title="Session expired"
-                    message="Your session has expired. Please sign in again."
-                  />
-                </div>
-              )}
-              {successMessage && (
-                <div className="mb-5">
-                  <Alert
-                    variant="success"
-                    title="Success"
-                    message={successMessage}
-                  />
-                </div>
-              )}
-              <form onSubmit={handleSubmit}>
-                <div className="space-y-6">
-                  <div>
-                    <Label>
-                      Mobile <span className="text-error-500">*</span>{" "}
-                    </Label>
-                    <Input
-                      placeholder="9639639639"
-                      type="tel"
-                      value={mobile}
-                      onChange={(e) => setMobile(e.target.value)}
-                      disabled={isSubmitting}
-                    />
-                  </div>
-                  <div>
-                    <Label>
-                      PIN <span className="text-error-500">*</span>{" "}
-                    </Label>
-                    <PinInput
-                      value={pin}
-                      onChange={setPin}
-                      disabled={isSubmitting}
-                    />
-                  </div>
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => setShowForgotPin(true)}
-                      className="text-sm text-brand-500 hover:text-brand-600 dark:text-brand-400"
-                    >
-                      Forgot PIN?
-                    </button>
-                  </div>
-                  <div>
-                    <Button
-                      className="w-full"
-                      size="sm"
-                      type="submit"
-                      disabled={isSubmitting}
-                    >
-                      {isSubmitting ? "Signing in..." : "Sign in"}
-                    </Button>
-                  </div>
-                </div>
-              </form>
+
+            {sessionExpired && (
+              <div className="mb-6">
+                <Alert
+                  variant="warning"
+                  title="Session Expired"
+                  message="Your session has expired. Please log in again."
+                />
+              </div>
+            )}
+
+            <div className="mt-8 space-y-4">
+              <Button
+                className="w-full justify-center shadow-md py-3.5 text-base font-semibold"
+                size="md"
+                onClick={handleOpenMobileModal}
+              >
+                Login
+              </Button>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Forgot PIN modal — overlays the login screen */}
+      {/* Step 1: Mobile Verification Popup */}
+      <MobileVerificationModal
+        isOpen={showMobileModal}
+        onClose={() => setShowMobileModal(false)}
+        onSuccess={handleMobileVerificationSuccess}
+        initialMobile={verifiedMobile}
+      />
+
+      {/* Step 2: Enter PIN Popup */}
+      <EnterPinModal
+        isOpen={showPinModal}
+        mobile={verifiedMobile}
+        onClose={handleClosePinModal}
+        onForgotPin={handleOpenForgotPin}
+        onChangeMobile={handleChangeMobile}
+      />
+
+      {/* Forgot PIN Modal */}
       {showForgotPin && (
         <ForgotPinModal
-          prefillMobile={mobile}
-          onClose={() => setShowForgotPin(false)}
+          prefillMobile={verifiedMobile}
+          onClose={() => {
+            setShowForgotPin(false);
+            if (verifiedMobile) {
+              setShowPinModal(true);
+            }
+          }}
         />
       )}
     </>

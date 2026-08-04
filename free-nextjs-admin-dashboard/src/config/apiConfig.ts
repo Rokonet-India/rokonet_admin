@@ -9,6 +9,7 @@ export const apiEndpoints = {
     forgotPin: "/common/user/forgot_pin",
     verifyPinResetOtp: "/common/user/verify_pin_reset_otp",
     resetPin: "/common/user/reset_pin",
+    checkUser: "/common/user/check_user",
   },
   common: {
     aiGenerate: "/common/ai_generate",

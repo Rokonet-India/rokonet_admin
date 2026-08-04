@@ -82,3 +82,52 @@ export async function logoutUser(accessToken: string): Promise<AuthApiResponse> 
 
   return data;
 }
+
+export interface CheckUserResponse {
+  status: string;
+  message?: string;
+  name?: string;
+  role?: string;
+  login_method?: string;
+}
+
+export async function verifyMobileExists(
+  mobile: string
+): Promise<{ exists: boolean; message?: string; role?: string; name?: string }> {
+  try {
+    const res = await postJson<CheckUserResponse>(apiEndpoints.auth.checkUser, {
+      mobile: mobile.trim(),
+      app: "admin",
+    });
+    if (res.status === "success") {
+      return {
+        exists: true,
+        message: res.message,
+        role: res.role,
+        name: res.name,
+      };
+    }
+    return {
+      exists: false,
+      message: res.message || "User not found. Please contact your administrator.",
+    };
+  } catch (err) {
+    const rawMsg = err instanceof Error ? err.message : "";
+    const isNotFound =
+      rawMsg.toLowerCase().includes("user not found") ||
+      rawMsg.toLowerCase().includes("not found");
+    return {
+      exists: false,
+      message: isNotFound
+        ? "User not found. Please contact your administrator."
+        : rawMsg || "User not found. Please contact your administrator.",
+    };
+  }
+}
+
+export function isAdminOrSuperAdminRole(role?: string): boolean {
+  if (!role) return false;
+  const normalized = role.trim().toLowerCase().replace(/[\s_]+/g, "");
+  return normalized === "admin" || normalized === "superadmin";
+}
+

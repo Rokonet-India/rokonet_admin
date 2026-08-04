@@ -9,6 +9,9 @@ interface ModalProps {
   showCloseButton?: boolean;
   isFullscreen?: boolean;
   blurBackdrop?: boolean;
+  backdropClassName?: string;
+  closeOnOutsideClick?: boolean;
+  closeOnEscape?: boolean;
 }
 
 export const Modal: React.FC<ModalProps> = ({
@@ -19,12 +22,15 @@ export const Modal: React.FC<ModalProps> = ({
   showCloseButton = true,
   isFullscreen = false,
   blurBackdrop = true,
+  backdropClassName,
+  closeOnOutsideClick = true,
+  closeOnEscape = true,
 }) => {
   const modalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && closeOnEscape) {
         onClose();
       }
     };
@@ -36,7 +42,7 @@ export const Modal: React.FC<ModalProps> = ({
     return () => {
       document.removeEventListener("keydown", handleEscape);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, closeOnEscape]);
 
   useEffect(() => {
     if (isOpen) {
@@ -56,14 +62,16 @@ export const Modal: React.FC<ModalProps> = ({
     ? "w-full h-full"
     : "relative w-full rounded-3xl bg-white  dark:bg-gray-900";
 
+  const defaultBackdropClass = `fixed inset-0 h-full w-full bg-gray-400/50 ${
+    blurBackdrop ? "backdrop-blur-[32px]" : ""
+  }`;
+
   return (
     <div className="fixed inset-0 flex items-center justify-center overflow-y-auto modal z-99999">
       {!isFullscreen && (
         <div
-          className={`fixed inset-0 h-full w-full bg-gray-400/50 ${
-            blurBackdrop ? "backdrop-blur-[32px]" : ""
-          }`}
-          onClick={onClose}
+          className={backdropClassName || defaultBackdropClass}
+          onClick={closeOnOutsideClick ? onClose : undefined}
         ></div>
       )}
       <div

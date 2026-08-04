@@ -4,11 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSidebar } from "../context/SidebarContext";
 import {
-  BellIcon,
   CalenderIcon,
   DocsIcon,
   GridIcon,
   GroupIcon,
+  PaperPlaneIcon,
   PieChartIcon,
   TaskIcon,
   UserCircleIcon,
@@ -43,7 +43,7 @@ const navItems: NavItem[] = [
     path: "/activities",
   },
   {
-    icon: <BellIcon />,
+    icon: <PaperPlaneIcon />,
     name: "Send Notification",
     path: "/send-notification",
   },
