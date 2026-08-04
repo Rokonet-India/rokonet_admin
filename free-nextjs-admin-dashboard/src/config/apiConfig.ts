@@ -6,6 +6,9 @@ export const apiEndpoints = {
     login: "/common/user/login",
     logout: "/common/user/logout",
     refresh: "/common/auth/refresh",
+    forgotPin: "/common/user/forgot_pin",
+    verifyPinResetOtp: "/common/user/verify_pin_reset_otp",
+    resetPin: "/common/user/reset_pin",
   },
   common: {
     aiGenerate: "/common/ai_generate",

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  clearAuthSession,
   isAuthenticated,
   syncAuthCookie,
 } from "@/services/authSession";
@@ -18,6 +19,9 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
       return;
     }
 
+    // Clear any stale session data so the API client doesn't attempt
+    // a token refresh and then redirect with ?reason=session_expired
+    clearAuthSession();
     router.replace("/signin");
   }, [router]);
 

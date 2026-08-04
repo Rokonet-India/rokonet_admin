@@ -4,6 +4,7 @@ import PinInput from "@/components/form/input/PinInput";
 import Label from "@/components/form/Label";
 import Button from "@/components/ui/button/Button";
 import Alert from "@/components/ui/alert/Alert";
+import ForgotPinModal from "@/components/auth/ForgotPinModal";
 import { loginUser } from "@/services/authApi";
 import {
   isAuthenticated,
@@ -11,17 +12,24 @@ import {
   syncAuthCookie,
 } from "@/services/authSession";
 import { isValidPhone, PHONE_ERROR_MESSAGE } from "@/lib/phoneValidation";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { FormEvent, useEffect, useState } from "react";
 
 export default function SignInForm() {
   const router = useRouter();
   const [sessionExpired, setSessionExpired] = useState(false);
+  const [showForgotPin, setShowForgotPin] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    setSessionExpired(params.get("reason") === "session_expired");
+    const isExpired = params.get("reason") === "session_expired";
+    setSessionExpired(isExpired);
+
+    // Remove the ?reason= param from the URL so a refresh doesn't re-show the message
+    if (isExpired) {
+      const cleanUrl = window.location.pathname;
+      window.history.replaceState({}, "", cleanUrl);
+    }
 
     if (isAuthenticated()) {
       syncAuthCookie();
@@ -90,88 +98,99 @@ export default function SignInForm() {
   };
 
   return (
-    <div className="flex flex-col flex-1 lg:w-1/2 w-full">
-      <div className="flex flex-col justify-center flex-1 w-full max-w-md mx-auto sm:pt-10">
-        <div>
-          <div className="mb-5 sm:mb-8">
-            <h1 className="mb-2 font-semibold text-gray-800 text-title-sm dark:text-white/90 sm:text-title-md">
-              Sign In
-            </h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              Enter your mobile number and PIN to sign in!
-            </p>
-          </div>
+    <>
+      <div className="flex flex-col flex-1 lg:w-1/2 w-full">
+        <div className="flex flex-col justify-center flex-1 w-full max-w-md mx-auto sm:pt-10">
           <div>
-            {error && (
-              <div className="mb-5">
-                <Alert variant="error" title="Login failed" message={error} />
-              </div>
-            )}
-            {sessionExpired && !error && (
-              <div className="mb-5">
-                <Alert
-                  variant="warning"
-                  title="Session expired"
-                  message="Your session has expired. Please sign in again."
-                />
-              </div>
-            )}
-            {successMessage && (
-              <div className="mb-5">
-                <Alert
-                  variant="success"
-                  title="Success"
-                  message={successMessage}
-                />
-              </div>
-            )}
-            <form onSubmit={handleSubmit}>
-              <div className="space-y-6">
-                <div>
-                  <Label>
-                    Mobile <span className="text-error-500">*</span>{" "}
-                  </Label>
-                  <Input
-                    placeholder="9639639639"
-                    type="tel"
-                    value={mobile}
-                    onChange={(e) => setMobile(e.target.value)}
-                    disabled={isSubmitting}
+            <div className="mb-5 sm:mb-8">
+              <h1 className="mb-2 font-semibold text-gray-800 text-title-sm dark:text-white/90 sm:text-title-md">
+                Sign In
+              </h1>
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                Enter your mobile number and PIN to sign in!
+              </p>
+            </div>
+            <div>
+              {error && (
+                <div className="mb-5">
+                  <Alert variant="error" title="Login failed" message={error} />
+                </div>
+              )}
+              {sessionExpired && !error && (
+                <div className="mb-5">
+                  <Alert
+                    variant="warning"
+                    title="Session expired"
+                    message="Your session has expired. Please sign in again."
                   />
                 </div>
-                <div>
-                  <Label>
-                    PIN <span className="text-error-500">*</span>{" "}
-                  </Label>
-                  <PinInput
-                    value={pin}
-                    onChange={setPin}
-                    disabled={isSubmitting}
+              )}
+              {successMessage && (
+                <div className="mb-5">
+                  <Alert
+                    variant="success"
+                    title="Success"
+                    message={successMessage}
                   />
                 </div>
-                <div className="flex justify-end">
-                  <Link
-                    href="/reset-password"
-                    className="text-sm text-brand-500 hover:text-brand-600 dark:text-brand-400"
-                  >
-                    Forgot PIN?
-                  </Link>
+              )}
+              <form onSubmit={handleSubmit}>
+                <div className="space-y-6">
+                  <div>
+                    <Label>
+                      Mobile <span className="text-error-500">*</span>{" "}
+                    </Label>
+                    <Input
+                      placeholder="9639639639"
+                      type="tel"
+                      value={mobile}
+                      onChange={(e) => setMobile(e.target.value)}
+                      disabled={isSubmitting}
+                    />
+                  </div>
+                  <div>
+                    <Label>
+                      PIN <span className="text-error-500">*</span>{" "}
+                    </Label>
+                    <PinInput
+                      value={pin}
+                      onChange={setPin}
+                      disabled={isSubmitting}
+                    />
+                  </div>
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => setShowForgotPin(true)}
+                      className="text-sm text-brand-500 hover:text-brand-600 dark:text-brand-400"
+                    >
+                      Forgot PIN?
+                    </button>
+                  </div>
+                  <div>
+                    <Button
+                      className="w-full"
+                      size="sm"
+                      type="submit"
+                      disabled={isSubmitting}
+                    >
+                      {isSubmitting ? "Signing in..." : "Sign in"}
+                    </Button>
+                  </div>
                 </div>
-                <div>
-                  <Button
-                    className="w-full"
-                    size="sm"
-                    type="submit"
-                    disabled={isSubmitting}
-                  >
-                    {isSubmitting ? "Signing in..." : "Sign in"}
-                  </Button>
-                </div>
-              </div>
-            </form>
+              </form>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+
+      {/* Forgot PIN modal — overlays the login screen */}
+      {showForgotPin && (
+        <ForgotPinModal
+          prefillMobile={mobile}
+          onClose={() => setShowForgotPin(false)}
+        />
+      )}
+    </>
   );
 }
