@@ -140,7 +140,7 @@ export default function DoctorCrud() {
     try {
       const data = await fetchDoctorsList(adminId, session.accessToken);
       setDoctors(data.data);
-      setTotal(data.total);
+      setTotal(data.total ?? data.data.length);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Failed to load doctors."

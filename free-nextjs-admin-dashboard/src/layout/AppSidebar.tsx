@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSidebar } from "../context/SidebarContext";
 import {
+  BellIcon,
+  CalenderIcon,
   DocsIcon,
   GridIcon,
   GroupIcon,
@@ -34,6 +36,16 @@ const navItems: NavItem[] = [
     icon: <GroupIcon />,
     name: "MR",
     path: "/mr",
+  },
+  {
+    icon: <CalenderIcon />,
+    name: "Activities",
+    path: "/activities",
+  },
+  {
+    icon: <BellIcon />,
+    name: "Send Notification",
+    path: "/send-notification",
   },
   {
     icon: <UserCircleIcon />,

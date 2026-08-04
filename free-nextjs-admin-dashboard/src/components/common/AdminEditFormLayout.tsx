@@ -175,7 +175,7 @@ export default function AdminEditFormLayout({
         </ol>
       </nav>
 
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
+      <div className="rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
         <div className="grid grid-cols-1 gap-4 px-4 py-4 sm:grid-cols-[1fr_auto_1fr] sm:items-center md:px-6">
           <div className="flex items-center justify-start">
             <Link
