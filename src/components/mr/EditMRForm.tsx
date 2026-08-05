@@ -39,6 +39,7 @@ export default function EditMRForm({ mrId }: EditMRFormProps) {
   const [qualification, setQualification] = useState("");
   const [designation, setDesignation] = useState("");
   const [city, setCity] = useState("");
+  const [company, setCompany] = useState("");
   const [isActive, setIsActive] = useState("1");
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -55,6 +56,7 @@ export default function EditMRForm({ mrId }: EditMRFormProps) {
     setQualification(data.qualification || "");
     setDesignation(data.designation || "");
     setCity(data.city || "");
+    setCompany(data.company_name || data.company || "");
     setIsActive(String(data.is_active));
   };
 
@@ -126,6 +128,8 @@ export default function EditMRForm({ mrId }: EditMRFormProps) {
           mobile: mobile.trim(),
           email: email.trim(),
           role: "mr",
+          company_name: company.trim() || null,
+          company: company.trim() || null,
           headquarters: headquarters.trim() || null,
           dob: dob.trim() || null,
           blood_group: bloodGroup.trim() || null,
@@ -227,10 +231,19 @@ export default function EditMRForm({ mrId }: EditMRFormProps) {
             setBloodGroup("");
             setHeadquarters("");
             setCity("");
+            setCompany("");
             setQualification("");
             setDesignation("");
           }}
         >
+          <AdminEditFormField label="Company">
+            <Input
+              type="text"
+              placeholder="Sun Pharma"
+              value={company}
+              onChange={(event) => setCompany(event.target.value)}
+            />
+          </AdminEditFormField>
           <AdminEditFormField label="Date of Birth">
             <DatePicker
               id={`mr-dob-${mrId}`}

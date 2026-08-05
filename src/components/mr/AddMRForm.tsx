@@ -20,6 +20,7 @@ export default function AddMRForm() {
   const [name, setName] = useState("");
   const [mobile, setMobile] = useState("");
   const [email, setEmail] = useState("");
+  const [company, setCompany] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -54,6 +55,8 @@ export default function AddMRForm() {
           name: name.trim(),
           mobile: mobile.trim(),
           email: email.trim(),
+          company_name: company.trim() || undefined,
+          company: company.trim() || undefined,
         },
         session.accessToken
       );
@@ -96,6 +99,7 @@ export default function AddMRForm() {
             setName("");
             setMobile("");
             setEmail("");
+            setCompany("");
           }}
         >
           <AdminEditFormField label="Name" required>
@@ -120,6 +124,14 @@ export default function AddMRForm() {
               placeholder="mr@company.com"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
+            />
+          </AdminEditFormField>
+          <AdminEditFormField label="Company">
+            <Input
+              type="text"
+              placeholder="Sun Pharma"
+              value={company}
+              onChange={(event) => setCompany(event.target.value)}
             />
           </AdminEditFormField>
         </AdminEditFormSubSection>

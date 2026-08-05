@@ -46,13 +46,32 @@ export default function EditJobForm({ jobId }: EditJobFormProps) {
   const [speciallity, setSpeciallity] = useState("");
   const [division, setDivision] = useState("");
   const [isActive, setIsActive] = useState("1");
-  const [contact1, setContact1] = useState<JobContact>(emptyContact);
-  const [contact2, setContact2] = useState<JobContact>(emptyContact);
-  const [contact3, setContact3] = useState<JobContact>(emptyContact);
-  const [contact4, setContact4] = useState<JobContact>(emptyContact);
+  const [contacts, setContacts] = useState<JobContact[]>([emptyContact()]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+
+  const addContact = () => {
+    if (contacts.length < 4) {
+      setContacts((prev) => [...prev, emptyContact()]);
+    }
+  };
+
+  const removeContact = (index: number) => {
+    if (contacts.length > 1) {
+      setContacts((prev) => prev.filter((_, i) => i !== index));
+    }
+  };
+
+  const updateContact = (
+    index: number,
+    field: keyof JobContact,
+    value: string
+  ) => {
+    setContacts((prev) =>
+      prev.map((item, i) => (i === index ? { ...item, [field]: value } : item))
+    );
+  };
 
   const applyJobData = (data: JobViewResponse) => {
     setJob(data);
@@ -67,10 +86,19 @@ export default function EditJobForm({ jobId }: EditJobFormProps) {
     setSpeciallity(data.speciallity || "");
     setDivision(data.division || "");
     setIsActive(String(normalizeJobIsActive(data.is_active)));
-    setContact1(data.contact_1 ?? emptyContact());
-    setContact2(data.contact_2 ?? emptyContact());
-    setContact3(data.contact_3 ?? emptyContact());
-    setContact4(data.contact_4 ?? emptyContact());
+
+    const existingContacts: JobContact[] = [];
+    [data.contact_1, data.contact_2, data.contact_3, data.contact_4].forEach(
+      (c) => {
+        if (c && (c.name?.trim() || c.number?.trim())) {
+          existingContacts.push({
+            name: c.name ?? "",
+            number: c.number ?? "",
+          });
+        }
+      }
+    );
+    setContacts(existingContacts.length > 0 ? existingContacts : [emptyContact()]);
   };
 
   const loadJob = useCallback(async () => {
@@ -139,20 +167,20 @@ export default function EditJobForm({ jobId }: EditJobFormProps) {
         company: company.trim(),
         experience: experience.trim(),
         contact_1: {
-          name: contact1.name.trim(),
-          number: contact1.number.trim(),
+          name: contacts[0]?.name.trim() ?? "",
+          number: contacts[0]?.number.trim() ?? "",
         },
         contact_2: {
-          name: contact2.name.trim(),
-          number: contact2.number.trim(),
+          name: contacts[1]?.name.trim() ?? "",
+          number: contacts[1]?.number.trim() ?? "",
         },
         contact_3: {
-          name: contact3.name.trim(),
-          number: contact3.number.trim(),
+          name: contacts[2]?.name.trim() ?? "",
+          number: contacts[2]?.number.trim() ?? "",
         },
         contact_4: {
-          name: contact4.name.trim(),
-          number: contact4.number.trim(),
+          name: contacts[3]?.name.trim() ?? "",
+          number: contacts[3]?.number.trim() ?? "",
         },
         headquater: headquater.trim(),
         qualification: qualification.trim(),
@@ -168,35 +196,6 @@ export default function EditJobForm({ jobId }: EditJobFormProps) {
       setIsSubmitting(false);
     }
   };
-
-  const renderContactFields = (
-    label: string,
-    contact: JobContact,
-    onChange: (next: JobContact) => void
-  ) => (
-    <>
-      <AdminEditFormField label={`${label} Name`}>
-        <Input
-          type="text"
-          placeholder="Contact name"
-          value={contact.name}
-          onChange={(event) =>
-            onChange({ ...contact, name: event.target.value })
-          }
-        />
-      </AdminEditFormField>
-      <AdminEditFormField label={`${label} Number`}>
-        <Input
-          type="tel"
-          placeholder="Contact number"
-          value={contact.number}
-          onChange={(event) =>
-            onChange({ ...contact, number: event.target.value })
-          }
-        />
-      </AdminEditFormField>
-    </>
-  );
 
   if (!job && !isLoading) {
     return (
@@ -344,11 +343,68 @@ export default function EditJobForm({ jobId }: EditJobFormProps) {
           </AdminEditFormField>
         </AdminEditFormSubSection>
 
-        <AdminEditFormSubSection title="Contacts">
-          {renderContactFields("Contact 1", contact1, setContact1)}
-          {renderContactFields("Contact 2", contact2, setContact2)}
-          {renderContactFields("Contact 3", contact3, setContact3)}
-          {renderContactFields("Contact 4", contact4, setContact4)}
+        <AdminEditFormSubSection
+          title="Contacts"
+          onClear={() => setContacts([emptyContact()])}
+        >
+          <div className="lg:col-span-4 space-y-4">
+            {contacts.map((contact, index) => (
+              <div
+                key={index}
+                className="flex flex-col gap-4 rounded-lg border border-gray-200 bg-gray-50/50 p-4 dark:border-gray-800 dark:bg-gray-900/50 sm:flex-row sm:items-end"
+              >
+                <div className="flex-1">
+                  <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                    Contact {index + 1} Name
+                  </label>
+                  <Input
+                    type="text"
+                    placeholder="Contact name"
+                    value={contact.name}
+                    onChange={(event) =>
+                      updateContact(index, "name", event.target.value)
+                    }
+                  />
+                </div>
+                <div className="flex-1">
+                  <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                    Contact {index + 1} Number
+                  </label>
+                  <Input
+                    type="tel"
+                    placeholder="Contact number"
+                    value={contact.number}
+                    onChange={(event) =>
+                      updateContact(index, "number", event.target.value)
+                    }
+                  />
+                </div>
+                {contacts.length > 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => removeContact(index)}
+                    className="inline-flex h-11 items-center justify-center rounded-lg border border-red-200 bg-white px-3.5 text-red-500 transition hover:bg-red-50 hover:text-red-600 dark:border-red-900/40 dark:bg-gray-900 dark:hover:bg-red-950/30"
+                    title="Remove contact"
+                  >
+                    <i className="fa-solid fa-trash-can text-sm" />
+                  </button>
+                ) : null}
+              </div>
+            ))}
+
+            {contacts.length < 4 ? (
+              <div>
+                <button
+                  type="button"
+                  onClick={addContact}
+                  className="inline-flex items-center gap-2 rounded-lg border border-dashed border-brand-300 bg-brand-50/50 px-4 py-2.5 text-sm font-medium text-brand-600 transition hover:bg-brand-100/50 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-400 dark:hover:bg-brand-500/20"
+                >
+                  <i className="fa-solid fa-plus text-xs" />
+                  Add Contact Field
+                </button>
+              </div>
+            ) : null}
+          </div>
         </AdminEditFormSubSection>
 
         <AdminEditFormSubSection title="Description">

@@ -507,9 +507,9 @@ export default function SendNotificationForm() {
       )}
 
       <div className="pb-36">
-        <AdminEditFormSection title="Notification Details">
+        <AdminEditFormSection hideTitle>
         <AdminEditFormSubSection
-          title="Configure Target & Module"
+          hideTitle
           onClear={() => {
             setTitle("");
             setModuleName("Doctor");

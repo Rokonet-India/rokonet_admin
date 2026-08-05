@@ -200,6 +200,10 @@ export default function MRView({ mrId }: MRViewProps) {
                 value={formatDisplayName(mr.name)}
               />
               <AdminDetailField
+                label="Company"
+                value={mr.company_name || mr.company}
+              />
+              <AdminDetailField
                 label="Date of Birth"
                 value={formatDisplayDate(mr.dob)}
               />

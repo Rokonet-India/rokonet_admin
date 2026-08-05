@@ -86,13 +86,14 @@ export default function AdminCrud() {
   const [togglingId, setTogglingId] = useState<number | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [roleFilter, setRoleFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [sortKey, setSortKey] = useState<AdminSortKey>("name");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
 
-  const loadAdmins = useCallback(async () => {
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const loadAdmins = useCallback(async (isSilent = false) => {
     const session = getAuthSession();
     const adminId = session?.userId;
 
@@ -102,7 +103,11 @@ export default function AdminCrud() {
       return;
     }
 
-    setIsLoading(true);
+    if (isSilent) {
+      setIsRefreshing(true);
+    } else {
+      setIsLoading(true);
+    }
     setError("");
 
     try {
@@ -117,18 +122,13 @@ export default function AdminCrud() {
       setError(err instanceof Error ? err.message : "Failed to load admins.");
     } finally {
       setIsLoading(false);
+      setIsRefreshing(false);
     }
   }, [page, pageSize]);
 
   useEffect(() => {
     loadAdmins();
   }, [loadAdmins]);
-
-  const roleOptions = useMemo(() => {
-    return Array.from(new Set(admins.map((admin) => admin.role))).sort((a, b) =>
-      a.localeCompare(b)
-    );
-  }, [admins]);
 
   const activeCount = admins.filter(
     (admin) => normalizeAdminIsActive(admin.is_active) === 1
@@ -152,13 +152,9 @@ export default function AdminCrud() {
         (statusFilter === "active" && isActive === 1) ||
         (statusFilter === "inactive" && isActive !== 1);
 
-      const matchesRole =
-        roleFilter === "all" ||
-        admin.role.trim().toLowerCase() === roleFilter.toLowerCase();
-
-      return matchesSearch && matchesStatus && matchesRole;
+      return matchesSearch && matchesStatus;
     });
-  }, [admins, searchQuery, statusFilter, roleFilter]);
+  }, [admins, searchQuery, statusFilter]);
 
   const sortedAdmins = useMemo(() => {
     const sorted = [...filteredAdmins];
@@ -176,7 +172,7 @@ export default function AdminCrud() {
 
   useEffect(() => {
     setPage(1);
-  }, [searchQuery, statusFilter, roleFilter, pageSize]);
+  }, [searchQuery, statusFilter, pageSize]);
 
   const handleToggleStatus = async (admin: AdminListItem) => {
     const session = getAuthSession();
@@ -252,8 +248,9 @@ export default function AdminCrud() {
         pageTitle="Admins"
         createHref="/admins/add"
         createLabel="Create Admin"
-        onRefresh={loadAdmins}
+        onRefresh={() => loadAdmins(true)}
         isLoading={isLoading}
+        isRefreshing={isRefreshing}
         total={total}
         activeCount={activeCount}
         inactiveCount={inactiveCount}
@@ -261,20 +258,6 @@ export default function AdminCrud() {
         onSearchChange={setSearchQuery}
         statusFilter={statusFilter}
         onStatusFilterChange={setStatusFilter}
-        toolbarExtra={
-          <select
-            value={roleFilter}
-            onChange={(event) => setRoleFilter(event.target.value)}
-            className={filterSelectClass}
-          >
-            <option value="all">All Roles</option>
-            {roleOptions.map((role) => (
-              <option key={role} value={role}>
-                {role}
-              </option>
-            ))}
-          </select>
-        }
         error={
           error ? (
             <Alert variant="error" title="Unable to load admins" message={error} />

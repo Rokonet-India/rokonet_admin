@@ -31,7 +31,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 
 type MRSortKey =
   | "name"
-  | "mobile"
+  | "company"
   | "designation"
   | "city"
   | "connected_dr"
@@ -72,8 +72,8 @@ function getMRSortValue(mr: MR, key: MRSortKey) {
   switch (key) {
     case "name":
       return mr.name;
-    case "mobile":
-      return mr.mobile;
+    case "company":
+      return mr.company_name ?? mr.company ?? "";
     case "designation":
       return mr.designation ?? "";
     case "city":
@@ -99,13 +99,16 @@ export default function MRCrud() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [cityFilter, setCityFilter] = useState("all");
+  const [companyFilter, setCompanyFilter] = useState("all");
   const [designationFilter, setDesignationFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [sortKey, setSortKey] = useState<MRSortKey>("name");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
 
-  const loadMRs = useCallback(async () => {
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const loadMRs = useCallback(async (isSilent = false) => {
     const session = getAuthSession();
     const adminId = session?.userId;
 
@@ -115,7 +118,11 @@ export default function MRCrud() {
       return;
     }
 
-    setIsLoading(true);
+    if (isSilent) {
+      setIsRefreshing(true);
+    } else {
+      setIsLoading(true);
+    }
     setError("");
 
     try {
@@ -125,6 +132,7 @@ export default function MRCrud() {
       setError(err instanceof Error ? err.message : "Failed to load MRs.");
     } finally {
       setIsLoading(false);
+      setIsRefreshing(false);
     }
   }, []);
 
@@ -138,6 +146,14 @@ export default function MRCrud() {
       .filter((city): city is string => Boolean(city));
 
     return Array.from(new Set(cities)).sort((a, b) => a.localeCompare(b));
+  }, [mrs]);
+
+  const companyOptions = useMemo(() => {
+    const companies = mrs
+      .map((mr) => (mr.company_name || mr.company)?.trim())
+      .filter((company): company is string => Boolean(company));
+
+    return Array.from(new Set(companies)).sort((a, b) => a.localeCompare(b));
   }, [mrs]);
 
   const designationOptions = useMemo(() => {
@@ -155,12 +171,14 @@ export default function MRCrud() {
     const query = searchQuery.trim().toLowerCase();
 
     return mrs.filter((mr) => {
+      const mrCompany = mr.company_name || mr.company;
       const matchesSearch =
         !query ||
         [
           mr.name,
           mr.mobile,
           mr.email,
+          mrCompany,
           mr.city,
           mr.headquarters,
           mr.designation,
@@ -175,16 +193,24 @@ export default function MRCrud() {
         cityFilter === "all" ||
         mr.city?.trim().toLowerCase() === cityFilter.toLowerCase();
 
+      const matchesCompany =
+        companyFilter === "all" ||
+        mrCompany?.trim().toLowerCase() === companyFilter.toLowerCase();
+
       const matchesDesignation =
         designationFilter === "all" ||
         mr.designation?.trim().toLowerCase() ===
           designationFilter.toLowerCase();
 
       return (
-        matchesSearch && matchesStatus && matchesCity && matchesDesignation
+        matchesSearch &&
+        matchesStatus &&
+        matchesCity &&
+        matchesCompany &&
+        matchesDesignation
       );
     });
-  }, [mrs, searchQuery, statusFilter, cityFilter, designationFilter]);
+  }, [mrs, searchQuery, statusFilter, cityFilter, companyFilter, designationFilter]);
 
   const sortedMRs = useMemo(() => {
     const sorted = [...filteredMRs];
@@ -207,7 +233,7 @@ export default function MRCrud() {
 
   useEffect(() => {
     setPage(1);
-  }, [searchQuery, statusFilter, cityFilter, designationFilter, pageSize]);
+  }, [searchQuery, statusFilter, cityFilter, companyFilter, designationFilter, pageSize]);
 
   const handleToggleStatus = async (mr: MR) => {
     const session = getAuthSession();
@@ -277,8 +303,9 @@ export default function MRCrud() {
         pageTitle="MR"
         createHref="/mr/add"
         createLabel="Create MR"
-        onRefresh={loadMRs}
+        onRefresh={() => loadMRs(true)}
         isLoading={isLoading}
+        isRefreshing={isRefreshing}
         total={mrs.length}
         activeCount={activeCount}
         inactiveCount={inactiveCount}
@@ -288,6 +315,18 @@ export default function MRCrud() {
         onStatusFilterChange={setStatusFilter}
         toolbarExtra={
           <>
+            <select
+              value={companyFilter}
+              onChange={(event) => setCompanyFilter(event.target.value)}
+              className={filterSelectClass}
+            >
+              <option value="all">All Companies</option>
+              {companyOptions.map((company) => (
+                <option key={company} value={company}>
+                  {company}
+                </option>
+              ))}
+            </select>
             <select
               value={cityFilter}
               onChange={(event) => setCityFilter(event.target.value)}
@@ -334,7 +373,7 @@ export default function MRCrud() {
           columns={[
             { key: "sr_no", label: "Sr. No", align: "center" },
             { key: "name", label: "Name", sortable: true, align: "center" },
-            { key: "mobile", label: "Mobile", sortable: true, align: "center" },
+            { key: "company", label: "Company", sortable: true, align: "center" },
             {
               key: "designation",
               label: "Designation",
@@ -404,7 +443,9 @@ export default function MRCrud() {
                     </span>
                   </div>
                 </TableCell>
-                <TableCell className={centeredCellClass}>{mr.mobile}</TableCell>
+                <TableCell className={centeredCellClass}>
+                  {mr.company_name ?? mr.company ?? "-"}
+                </TableCell>
                 <TableCell className={centeredCellClass}>
                   {mr.designation ?? "-"}
                 </TableCell>

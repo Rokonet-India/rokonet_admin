@@ -26,7 +26,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 
 type DoctorSortKey =
   | "name"
-  | "mobile"
+  | "hospital"
   | "designation"
   | "city"
   | "connected_dr"
@@ -90,8 +90,8 @@ function getDoctorSortValue(doctor: Doctor, key: DoctorSortKey) {
   switch (key) {
     case "name":
       return doctor.name;
-    case "mobile":
-      return doctor.mobile;
+    case "hospital":
+      return doctor.clinic_name ?? "";
     case "designation":
       return doctor.designation ?? "";
     case "city":
@@ -118,13 +118,16 @@ export default function DoctorCrud() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [cityFilter, setCityFilter] = useState("all");
+  const [hospitalFilter, setHospitalFilter] = useState("all");
   const [designationFilter, setDesignationFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [sortKey, setSortKey] = useState<DoctorSortKey>("name");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
 
-  const loadDoctors = useCallback(async () => {
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const loadDoctors = useCallback(async (isSilent = false) => {
     const session = getAuthSession();
     const adminId = session?.userId;
 
@@ -134,7 +137,11 @@ export default function DoctorCrud() {
       return;
     }
 
-    setIsLoading(true);
+    if (isSilent) {
+      setIsRefreshing(true);
+    } else {
+      setIsLoading(true);
+    }
     setError("");
 
     try {
@@ -147,6 +154,7 @@ export default function DoctorCrud() {
       );
     } finally {
       setIsLoading(false);
+      setIsRefreshing(false);
     }
   }, []);
 
@@ -160,6 +168,14 @@ export default function DoctorCrud() {
       .filter((city): city is string => Boolean(city));
 
     return Array.from(new Set(cities)).sort((a, b) => a.localeCompare(b));
+  }, [doctors]);
+
+  const hospitalOptions = useMemo(() => {
+    const hospitals = doctors
+      .map((doctor) => doctor.clinic_name?.trim())
+      .filter((hospital): hospital is string => Boolean(hospital));
+
+    return Array.from(new Set(hospitals)).sort((a, b) => a.localeCompare(b));
   }, [doctors]);
 
   const designationOptions = useMemo(() => {
@@ -197,16 +213,24 @@ export default function DoctorCrud() {
         cityFilter === "all" ||
         doctor.city?.trim().toLowerCase() === cityFilter.toLowerCase();
 
+      const matchesHospital =
+        hospitalFilter === "all" ||
+        doctor.clinic_name?.trim().toLowerCase() === hospitalFilter.toLowerCase();
+
       const matchesDesignation =
         designationFilter === "all" ||
         doctor.designation?.trim().toLowerCase() ===
           designationFilter.toLowerCase();
 
       return (
-        matchesSearch && matchesStatus && matchesCity && matchesDesignation
+        matchesSearch &&
+        matchesStatus &&
+        matchesCity &&
+        matchesHospital &&
+        matchesDesignation
       );
     });
-  }, [doctors, searchQuery, statusFilter, cityFilter, designationFilter]);
+  }, [doctors, searchQuery, statusFilter, cityFilter, hospitalFilter, designationFilter]);
 
   const sortedDoctors = useMemo(() => {
     const sorted = [...filteredDoctors];
@@ -229,7 +253,7 @@ export default function DoctorCrud() {
 
   useEffect(() => {
     setPage(1);
-  }, [searchQuery, statusFilter, cityFilter, designationFilter, pageSize]);
+  }, [searchQuery, statusFilter, cityFilter, hospitalFilter, designationFilter, pageSize]);
 
   const handleSort = (key: string) => {
     const nextKey = key as DoctorSortKey;
@@ -314,8 +338,9 @@ export default function DoctorCrud() {
         pageTitle="Doctor"
         createHref="/doctor/add"
         createLabel="Create Doctor"
-        onRefresh={loadDoctors}
+        onRefresh={() => loadDoctors(true)}
         isLoading={isLoading}
+        isRefreshing={isRefreshing}
         total={total}
         activeCount={activeCount}
         inactiveCount={inactiveCount}
@@ -325,6 +350,18 @@ export default function DoctorCrud() {
         onStatusFilterChange={setStatusFilter}
         toolbarExtra={
           <>
+            <select
+              value={hospitalFilter}
+              onChange={(event) => setHospitalFilter(event.target.value)}
+              className={filterSelectClass}
+            >
+              <option value="all">All Hospitals</option>
+              {hospitalOptions.map((hospital) => (
+                <option key={hospital} value={hospital}>
+                  {hospital}
+                </option>
+              ))}
+            </select>
             <select
               value={cityFilter}
               onChange={(event) => setCityFilter(event.target.value)}
@@ -371,7 +408,7 @@ export default function DoctorCrud() {
           columns={[
             { key: "sr_no", label: "Sr. No", align: "center" },
             { key: "name", label: "Name", sortable: true, align: "center" },
-            { key: "mobile", label: "Mobile", sortable: true, align: "center" },
+            { key: "hospital", label: "Hospital", sortable: true, align: "center" },
             {
               key: "designation",
               label: "Designation",
@@ -431,7 +468,7 @@ export default function DoctorCrud() {
                     </span>
                   </div>
                 </TableCell>
-                <TableCell className={cellClass}>{doctor.mobile}</TableCell>
+                <TableCell className={cellClass}>{doctor.clinic_name ?? "-"}</TableCell>
                 <TableCell className={cellClass}>
                   {doctor.designation ?? "-"}
                 </TableCell>

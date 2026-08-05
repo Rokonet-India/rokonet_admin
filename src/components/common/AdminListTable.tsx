@@ -109,7 +109,7 @@ export default function AdminListTable({
           </TableRow>
         </TableHeader>
         <TableBody className="divide-y divide-gray-100 dark:divide-white/[0.05]">
-          {isLoading ? (
+          {isLoading && isEmpty ? (
             <TableRow>
               <TableCell
                 colSpan={colSpan}

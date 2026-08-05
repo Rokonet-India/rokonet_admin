@@ -58,7 +58,9 @@ export default function JobCrud() {
   const [sortKey, setSortKey] = useState<JobSortKey>("title");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
 
-  const loadJobs = useCallback(async () => {
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const loadJobs = useCallback(async (isSilent = false) => {
     const session = getAuthSession();
     const adminId = session?.userId;
 
@@ -68,7 +70,11 @@ export default function JobCrud() {
       return;
     }
 
-    setIsLoading(true);
+    if (isSilent) {
+      setIsRefreshing(true);
+    } else {
+      setIsLoading(true);
+    }
     setError("");
 
     try {
@@ -83,6 +89,7 @@ export default function JobCrud() {
       setError(err instanceof Error ? err.message : "Failed to load jobs.");
     } finally {
       setIsLoading(false);
+      setIsRefreshing(false);
     }
   }, [page, pageSize]);
 
@@ -195,8 +202,9 @@ export default function JobCrud() {
         pageTitle="Jobs"
         createHref="/jobs/add"
         createLabel="Create Job"
-        onRefresh={loadJobs}
+        onRefresh={() => loadJobs(true)}
         isLoading={isLoading}
+        isRefreshing={isRefreshing}
         total={total}
         activeCount={activeCount}
         inactiveCount={inactiveCount}

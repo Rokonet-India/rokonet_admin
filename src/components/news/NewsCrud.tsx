@@ -69,7 +69,9 @@ export default function NewsCrud() {
   const [sortKey, setSortKey] = useState<NewsSortKey>("created_on");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
 
-  const loadNews = useCallback(async () => {
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const loadNews = useCallback(async (isSilent = false) => {
     const session = getAuthSession();
     const adminId = session?.userId;
 
@@ -79,7 +81,11 @@ export default function NewsCrud() {
       return;
     }
 
-    setIsLoading(true);
+    if (isSilent) {
+      setIsRefreshing(true);
+    } else {
+      setIsLoading(true);
+    }
     setError("");
 
     try {
@@ -95,6 +101,7 @@ export default function NewsCrud() {
       setError(err instanceof Error ? err.message : "Failed to load news.");
     } finally {
       setIsLoading(false);
+      setIsRefreshing(false);
     }
   }, [dateFilter]);
 
@@ -186,8 +193,9 @@ export default function NewsCrud() {
         pageTitle="News"
         createHref="/news/add"
         createLabel="Create News"
-        onRefresh={loadNews}
+        onRefresh={() => loadNews(true)}
         isLoading={isLoading}
+        isRefreshing={isRefreshing}
         total={total}
         searchValue={searchQuery}
         onSearchChange={setSearchQuery}

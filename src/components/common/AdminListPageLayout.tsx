@@ -28,6 +28,7 @@ interface AdminListPageLayoutProps {
   createLabel: string;
   onRefresh: () => void;
   isLoading?: boolean;
+  isRefreshing?: boolean;
   total: number;
   activeCount?: number;
   inactiveCount?: number;
@@ -52,6 +53,7 @@ export default function AdminListPageLayout({
   createLabel,
   onRefresh,
   isLoading = false,
+  isRefreshing = false,
   total,
   activeCount,
   inactiveCount,
@@ -108,12 +110,12 @@ export default function AdminListPageLayout({
             <button
               type="button"
               onClick={onRefresh}
-              disabled={isLoading}
+              disabled={isLoading || isRefreshing}
               className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 transition hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800"
               aria-label="Refresh"
             >
               <i
-                className={`fa-solid fa-arrows-rotate ${isLoading ? "animate-spin" : ""}`}
+                className={`fa-solid fa-arrows-rotate ${isLoading || isRefreshing ? "animate-spin" : ""}`}
               />
             </button>
           </div>

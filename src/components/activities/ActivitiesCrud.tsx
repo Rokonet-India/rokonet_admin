@@ -98,11 +98,17 @@ export default function ActivitiesCrud() {
   const [sortKey, setSortKey] = useState<ActivitySortKey>("title");
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
 
-  const loadActivities = useCallback(async () => {
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const loadActivities = useCallback(async (isSilent = false) => {
     const session = getAuthSession();
     const adminId = session?.userId || 25;
 
-    setIsLoading(true);
+    if (isSilent) {
+      setIsRefreshing(true);
+    } else {
+      setIsLoading(true);
+    }
     setError("");
 
     try {
@@ -119,6 +125,7 @@ export default function ActivitiesCrud() {
       );
     } finally {
       setIsLoading(false);
+      setIsRefreshing(false);
     }
   }, [page, pageSize]);
 
@@ -141,15 +148,11 @@ export default function ActivitiesCrud() {
     const query = searchQuery.trim().toLowerCase();
 
     return activities.filter((act) => {
-      const displayTitle = act.title || act.name || "";
       const matchesSearch =
         !query ||
-        [
-          displayTitle,
-          act.city,
-          act.created_by,
-          act.create_on,
-        ].some((field) => field?.toLowerCase().includes(query));
+        [act.title, act.name, act.city, act.created_by].some((field) =>
+          field?.toLowerCase().includes(query)
+        );
 
       const matchesStatus =
         statusFilter === "all" ||
@@ -187,29 +190,33 @@ export default function ActivitiesCrud() {
     setPage(1);
   }, [searchQuery, statusFilter, cityFilter, pageSize]);
 
-  const handleToggleStatus = async (act: Activity) => {
+  const handleToggleStatus = async (activity: Activity) => {
     const session = getAuthSession();
-    const nextIsActive = act.is_active === 1 ? 0 : 1;
 
-    setTogglingId(act.id);
+    if (!session?.userId) {
+      setError("Please sign in to update activity status.");
+      return;
+    }
+
+    const nextIsActive = activity.is_active === 1 ? 0 : 1;
+
+    setTogglingId(activity.id);
     setError("");
 
     try {
       await updateActiveStatus(
-        { user_id: act.id, is_active: nextIsActive },
-        session?.accessToken
+        { user_id: activity.id, is_active: nextIsActive },
+        session.accessToken
       );
 
       setActivities((current) =>
         current.map((item) =>
-          item.id === act.id ? { ...item, is_active: nextIsActive } : item
+          item.id === activity.id ? { ...item, is_active: nextIsActive } : item
         )
       );
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to update activity status."
+        err instanceof Error ? err.message : "Failed to update activity status."
       );
     } finally {
       setTogglingId(null);
@@ -221,17 +228,23 @@ export default function ActivitiesCrud() {
       return;
     }
 
-    const act = activityToDelete;
+    const activity = activityToDelete;
     const session = getAuthSession();
-    const adminId = session?.userId || 25;
+    const adminId = session?.userId;
 
-    setDeletingId(act.id);
+    if (!adminId) {
+      setError("Please sign in to delete activities.");
+      setActivityToDelete(null);
+      return;
+    }
+
+    setDeletingId(activity.id);
     setError("");
 
     try {
       await deleteActivity(
-        { admin_id: adminId, promo_activity_id: act.id, activity_id: act.id, user_id: act.id },
-        session?.accessToken
+        { admin_id: adminId, user_id: activity.id },
+        session.accessToken
       );
       setActivityToDelete(null);
       await loadActivities();
@@ -250,8 +263,9 @@ export default function ActivitiesCrud() {
         pageTitle="Activities"
         createHref="/activities/add"
         createLabel="Create Activity"
-        onRefresh={loadActivities}
+        onRefresh={() => loadActivities(true)}
         isLoading={isLoading}
+        isRefreshing={isRefreshing}
         total={activities.length}
         activeCount={activeCount}
         inactiveCount={inactiveCount}
@@ -305,12 +319,6 @@ export default function ActivitiesCrud() {
               align: "center",
             },
             {
-              key: "create_on",
-              label: "Created On",
-              sortable: true,
-              align: "center",
-            },
-            {
               key: "interested_count",
               label: "Interested Count",
               sortable: true,
@@ -319,7 +327,7 @@ export default function ActivitiesCrud() {
             { key: "status", label: "Status", sortable: true, align: "center" },
             { key: "actions", label: "Actions", align: "center" },
           ]}
-          colSpan={8}
+          colSpan={7}
           isLoading={isLoading}
           isEmpty={!isLoading && sortedActivities.length === 0}
           loadingMessage="Loading activities..."
@@ -372,9 +380,6 @@ export default function ActivitiesCrud() {
                 </TableCell>
                 <TableCell className={centeredCellClass}>
                   {act.created_by ?? "-"}
-                </TableCell>
-                <TableCell className={centeredCellClass}>
-                  {act.create_on || act.created_on || "-"}
                 </TableCell>
                 <TableCell className={centeredCellClass}>
                   {act.interested_count ?? 0}
