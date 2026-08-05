@@ -111,9 +111,9 @@ export default function AdminDetailViewLayout({
 }: AdminDetailViewLayoutProps) {
   const isActiveStatus = isActive === 1;
   const showCreatedAudit =
-    hasAuditValue(createdBy) && hasAuditValue(createdOn);
+    hasAuditValue(createdBy) || hasAuditValue(createdOn);
   const showUpdatedAudit =
-    hasAuditValue(updatedBy) && hasAuditValue(updatedOn);
+    hasAuditValue(updatedBy) || hasAuditValue(updatedOn);
   const showAuditFooter = showCreatedAudit || showUpdatedAudit;
 
   return (
@@ -224,12 +224,16 @@ export default function AdminDetailViewLayout({
           <div className="flex flex-col gap-2 border-t border-gray-200 px-4 py-3 text-xs text-gray-500 dark:border-gray-800 dark:text-gray-400 sm:flex-row sm:items-center sm:justify-between md:px-6">
             {showCreatedAudit ? (
               <p>
-                Created By {createdBy} On {formatDisplayDate(createdOn, "")}
+                {createdBy ? `Created By ${createdBy}` : ""}
+                {createdBy && hasAuditValue(createdOn) ? " On " : ""}
+                {hasAuditValue(createdOn) ? formatDisplayDate(createdOn, "") : ""}
               </p>
             ) : null}
             {showUpdatedAudit ? (
               <p>
-                Updated By {updatedBy} On {formatDisplayDate(updatedOn, "")}
+                {updatedBy ? `Updated By ${updatedBy}` : ""}
+                {updatedBy && hasAuditValue(updatedOn) ? " On " : ""}
+                {hasAuditValue(updatedOn) ? formatDisplayDate(updatedOn, "") : ""}
               </p>
             ) : null}
           </div>

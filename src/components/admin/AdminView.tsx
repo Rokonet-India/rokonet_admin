@@ -18,7 +18,6 @@ import {
 } from "@/services/adminsApi";
 import { updateActiveStatus } from "@/services/commonApi";
 import { getAdminById } from "@/data/adminUiData";
-import { formatDisplayDate } from "@/utils/dateUtils";
 import { useRouter } from "next/navigation";
 import React, { useCallback, useEffect, useState } from "react";
 
@@ -217,20 +216,6 @@ export default function AdminView({ adminId }: AdminViewProps) {
             >
               <AdminDetailField label="Mobile No." value={admin.mobile} />
               <AdminDetailField label="Official Email" value={admin.email} />
-            </AdminDetailSection>
-
-            <AdminDetailSection
-              title="Account Information"
-              iconClass="fa-solid fa-clock"
-            >
-              <AdminDetailField
-                label="Created At"
-                value={formatDisplayDate(admin.created_at)}
-              />
-              <AdminDetailField
-                label="Updated At"
-                value={formatDisplayDate(admin.updated_at)}
-              />
             </AdminDetailSection>
           </>
         ) : null}

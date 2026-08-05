@@ -17,7 +17,6 @@ import {
 } from "@/services/activitiesApi";
 import { updateActiveStatus } from "@/services/commonApi";
 import { formatDisplayName } from "@/components/common/adminListUtils";
-import { formatDisplayDate } from "@/utils/dateUtils";
 import { useRouter } from "next/navigation";
 import React, { useCallback, useEffect, useState } from "react";
 
@@ -192,26 +191,6 @@ export default function ActivityView({ activityId }: ActivityViewProps) {
                 value={formatDisplayName(activity.title || activity.name)}
               />
               <AdminDetailField label="City / Location" value={activity.city} />
-              <AdminDetailField
-                label="Created By"
-                value={activity.created_by}
-              />
-              <AdminDetailField
-                label="Created By ID"
-                value={activity.created_by_id}
-              />
-              <AdminDetailField
-                label="Created On"
-                value={activity.create_on || formatDisplayDate(activity.created_on)}
-              />
-              <AdminDetailField
-                label="Updated By"
-                value={activity.updated_by}
-              />
-              <AdminDetailField
-                label="Updated On"
-                value={activity.updated_on ? formatDisplayDate(activity.updated_on) : null}
-              />
               <AdminDetailField
                 label="Interested Count"
                 value={activity.interested_count ?? 0}
