@@ -1,6 +1,6 @@
 "use client";
 
-import React, { FormEvent, useEffect, useState } from "react";
+import React, { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { Modal } from "@/components/ui/modal";
 import Input from "@/components/form/input/InputField";
 import PinInput from "@/components/form/input/PinInput";
@@ -30,68 +30,97 @@ export default function EnterPinModal({
   const [pin, setPin] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const lastSubmittedPinRef = useRef<string>("");
 
   useEffect(() => {
     if (isOpen) {
       setPin("");
       setError("");
       setIsLoading(false);
+      lastSubmittedPinRef.current = "";
     }
   }, [isOpen]);
 
-  const handleSubmit = async (e?: FormEvent<HTMLFormElement>) => {
+  const submitPin = useCallback(
+    async (pinValue: string) => {
+      setError("");
+
+      if (!pinValue || pinValue.length !== 4 || !/^\d{4}$/.test(pinValue)) {
+        setError("Please enter a valid 4-digit PIN.");
+        return;
+      }
+
+      setIsLoading(true);
+
+      try {
+        const response = await loginUser({
+          mobile: mobile.trim(),
+          pin: pinValue.trim(),
+        });
+
+        if (response.status !== "success") {
+          setError(response.message || "Incorrect PIN. Please try again.");
+          setIsLoading(false);
+          return;
+        }
+
+        // Check user role: Only Admin and Super Admin are allowed to log in.
+        if (!isAdminOrSuperAdminRole(response.role)) {
+          setError("Only Admin and Super Admin users are allowed to log in.");
+          setIsLoading(false);
+          return;
+        }
+
+        // Save session using existing implementation
+        saveAuthSession({
+          mobile: mobile.trim(),
+          loggedIn: true,
+          accessToken: response.access_token,
+          refreshToken: response.refresh_token,
+          tokenType: response.token_type,
+          userId: response.id,
+          name: response.name,
+          role: response.role,
+        });
+
+        syncAuthCookie();
+
+        onClose();
+        router.push("/");
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Incorrect PIN. Please try again."
+        );
+        setIsLoading(false);
+      }
+    },
+    [mobile, onClose, router]
+  );
+
+  const handleSubmit = (e?: FormEvent<HTMLFormElement>) => {
     if (e) e.preventDefault();
-    setError("");
+    submitPin(pin);
+  };
 
-    if (!pin || pin.length !== 4 || !/^\d{4}$/.test(pin)) {
-      setError("Please enter a valid 4-digit PIN.");
-      return;
-    }
-
-    setIsLoading(true);
-
-    try {
-      const response = await loginUser({
-        mobile: mobile.trim(),
-        pin: pin.trim(),
-      });
-
-      if (response.status !== "success") {
-        setError(response.message || "Incorrect PIN. Please try again.");
-        setIsLoading(false);
-        return;
-      }
-
-      // Check user role: Only Admin and Super Admin are allowed to log in.
-      if (!isAdminOrSuperAdminRole(response.role)) {
-        setError("Only Admin and Super Admin users are allowed to log in.");
-        setIsLoading(false);
-        return;
-      }
-
-      // Save session using existing implementation
-      saveAuthSession({
-        mobile: mobile.trim(),
-        loggedIn: true,
-        accessToken: response.access_token,
-        refreshToken: response.refresh_token,
-        tokenType: response.token_type,
-        userId: response.id,
-        name: response.name,
-        role: response.role,
-      });
-
-      syncAuthCookie();
-
-      onClose();
-      router.push("/");
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Incorrect PIN. Please try again."
-      );
-      setIsLoading(false);
+  const handlePinChange = (newPin: string) => {
+    setPin(newPin);
+    if (error) setError("");
+    if (newPin.length < 4) {
+      lastSubmittedPinRef.current = "";
     }
   };
+
+  useEffect(() => {
+    if (
+      pin.length === 4 &&
+      /^\d{4}$/.test(pin) &&
+      !isLoading &&
+      lastSubmittedPinRef.current !== pin
+    ) {
+      lastSubmittedPinRef.current = pin;
+      submitPin(pin);
+    }
+  }, [pin, isLoading, submitPin]);
 
   return (
     <Modal
@@ -149,7 +178,7 @@ export default function EnterPinModal({
               </Label>
               <PinInput
                 value={pin}
-                onChange={setPin}
+                onChange={handlePinChange}
                 disabled={isLoading}
               />
             </div>
@@ -205,3 +234,4 @@ export default function EnterPinModal({
     </Modal>
   );
 }
+
