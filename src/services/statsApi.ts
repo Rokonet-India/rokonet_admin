@@ -31,3 +31,10 @@ export async function fetchDbTableStats(
 
   return data;
 }
+
+export function formatTableName(table: string): string {
+  return table
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
