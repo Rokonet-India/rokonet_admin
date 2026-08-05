@@ -77,7 +77,7 @@ export default function MobileVerificationModal({
       showCloseButton={false}
       closeOnOutsideClick={false}
       closeOnEscape={false}
-      backdropClassName="fixed inset-0 h-full w-full bg-black/60 backdrop-blur-md"
+      backdropClassName="fixed inset-0 h-full w-full bg-black/50"
     >
       <div>
         <div className="mb-6">

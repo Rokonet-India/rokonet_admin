@@ -1,24 +1,18 @@
 import type { Metadata } from "next";
-import { EcommerceMetrics } from "@/components/ecommerce/EcommerceMetrics";
+import HomeStatsDashboard from "@/components/dashboard/HomeStatsDashboard";
 import React from "react";
-import StatisticsChart from "@/components/ecommerce/StatisticsChart";
-import RecentOrders from "@/components/ecommerce/RecentOrders";
-import DemographicCard from "@/components/ecommerce/DemographicCard";
 
 export const metadata: Metadata = {
-  title:
-    "Rokonet Admin Dashboard",
-  description: "This is Next.js Home for TailAdmin Dashboard Template",
+  title: "Rokonet Admin Dashboard",
+  description: "RoKonet admin dashboard overview and platform statistics",
 };
 
-export default function Ecommerce() {
+export default function HomePage() {
   return (
-    <div className="grid grid-cols-12 gap-4 md:gap-6">
+    <div className="grid grid-cols-12 gap-3 md:gap-4">
       <div className="col-span-12">
-        <EcommerceMetrics />
+        <HomeStatsDashboard />
       </div>
-
-      
     </div>
   );
 }

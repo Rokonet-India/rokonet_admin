@@ -1,18 +1,19 @@
 "use client";
 
+import SearchableSelect from "@/components/form/SearchableSelect";
 import AdminEditFormLayout, {
   AdminEditFormField,
   AdminEditFormSection,
   AdminEditFormSubSection,
 } from "@/components/common/AdminEditFormLayout";
 import Input from "@/components/form/input/InputField";
-import Select from "@/components/form/Select";
 import Alert from "@/components/ui/alert/Alert";
+import { fetchCitiesByState, fetchStatesList } from "@/services/commonApi";
 import { getAuthSession } from "@/services/authSession";
 import { createActivity } from "@/services/activitiesApi";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import React, { FormEvent, useState } from "react";
+import React, { FormEvent, useEffect, useState } from "react";
 
 const FORM_ID = "create-promo-activity-form";
 
@@ -30,11 +31,86 @@ function fileToBase64(file: File): Promise<string> {
 export default function AddActivityForm() {
   const router = useRouter();
   const [title, setTitle] = useState("");
+  const [selectedState, setSelectedState] = useState("");
   const [city, setCity] = useState("");
-  const [isActive, setIsActive] = useState("1");
   const [imageUrl, setImageUrl] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+
+  const [apiStates, setApiStates] = useState<string[]>([]);
+  const [apiCities, setApiCities] = useState<string[]>([]);
+  const [isLoadingStates, setIsLoadingStates] = useState(false);
+  const [isLoadingCities, setIsLoadingCities] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadStates = async () => {
+      setIsLoadingStates(true);
+      try {
+        const res = await fetchStatesList();
+        if (isMounted && res?.states && Array.isArray(res.states)) {
+          setApiStates(res.states);
+        }
+      } catch {
+        if (isMounted) {
+          setApiStates([]);
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoadingStates(false);
+        }
+      }
+    };
+
+    loadStates();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!selectedState) {
+      setApiCities([]);
+      return;
+    }
+
+    let isMounted = true;
+
+    const loadCities = async () => {
+      setIsLoadingCities(true);
+      try {
+        const res = await fetchCitiesByState(selectedState);
+        if (
+          isMounted &&
+          res?.cities &&
+          Array.isArray(res.cities)
+        ) {
+          setApiCities(res.cities);
+        }
+      } catch {
+        if (isMounted) {
+          setApiCities([]);
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoadingCities(false);
+        }
+      }
+    };
+
+    loadCities();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [selectedState]);
+
+  const handleStateChange = (nextState: string) => {
+    setSelectedState(nextState);
+    setCity("");
+  };
 
   const handleImageChange = async (
     event: React.ChangeEvent<HTMLInputElement>
@@ -74,7 +150,7 @@ export default function AddActivityForm() {
           title: title.trim(),
           image_url: imageUrl,
           city: city.trim(),
-          is_active: Number(isActive),
+          is_active: 1,
         },
         session?.accessToken
       );
@@ -88,6 +164,9 @@ export default function AddActivityForm() {
       setIsSubmitting(false);
     }
   };
+
+  const stateOptions = apiStates.map((s) => ({ value: s, label: s }));
+  const cityOptions = apiCities.map((c) => ({ value: c, label: c }));
 
   return (
     <AdminEditFormLayout
@@ -112,13 +191,14 @@ export default function AddActivityForm() {
         ) : undefined
       }
     >
-      <AdminEditFormSection title="Promo Activity Information">
+      <AdminEditFormSection title="Promo Activity Information" hideTitle>
         <AdminEditFormSubSection
           title="Basic Information"
+          hideTitle
           onClear={() => {
             setTitle("");
+            setSelectedState("");
             setCity("");
-            setIsActive("1");
             setImageUrl("");
           }}
         >
@@ -131,28 +211,34 @@ export default function AddActivityForm() {
             />
           </AdminEditFormField>
 
+          <AdminEditFormField label="State">
+            <SearchableSelect
+              options={stateOptions}
+              value={selectedState}
+              onChange={handleStateChange}
+              placeholder="Select State"
+              searchPlaceholder="Search State..."
+              isLoading={isLoadingStates}
+              loadingMessage="Loading states..."
+            />
+          </AdminEditFormField>
+
           <AdminEditFormField label="City">
-            <Input
-              type="text"
-              placeholder="Mumbai"
+            <SearchableSelect
+              options={cityOptions}
               value={city}
-              onChange={(event) => setCity(event.target.value)}
+              onChange={setCity}
+              disabled={!selectedState}
+              placeholder={
+                selectedState ? "Select City" : "Select State First"
+              }
+              searchPlaceholder="Search City..."
+              isLoading={isLoadingCities}
+              loadingMessage="Loading cities..."
             />
           </AdminEditFormField>
 
-          <AdminEditFormField label="Status">
-            <Select
-              options={[
-                { value: "1", label: "Active" },
-                { value: "0", label: "Inactive" },
-              ]}
-              placeholder="Select status"
-              defaultValue={isActive}
-              onChange={setIsActive}
-            />
-          </AdminEditFormField>
-
-          <AdminEditFormField label="Activity Image (Base64)" className="lg:col-span-4">
+          <AdminEditFormField label="Activity Image" className="lg:col-span-4">
             <input
               type="file"
               accept="image/*"
@@ -171,7 +257,7 @@ export default function AddActivityForm() {
                   />
                 </div>
                 <span className="text-xs text-gray-500 dark:text-gray-400">
-                  Base64 Image Loaded
+                  Image Loaded
                 </span>
               </div>
             )}

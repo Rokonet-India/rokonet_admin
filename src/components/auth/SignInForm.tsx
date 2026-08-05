@@ -64,8 +64,8 @@ export default function SignInForm() {
 
   return (
     <>
-      <div className="flex flex-col flex-1 lg:w-1/2 w-full">
-        <div className="flex flex-col justify-center flex-1 w-full max-w-md mx-auto p-6 sm:p-10">
+      <div className="flex w-full flex-col">
+        <div className="mx-auto flex w-full max-w-md flex-col justify-center p-6 sm:p-10">
           <div>
             <div className="mb-6 text-center lg:text-left">
               <div className="flex justify-center lg:justify-start mb-4">

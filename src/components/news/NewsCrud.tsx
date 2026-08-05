@@ -259,12 +259,6 @@ export default function NewsCrud() {
               align: "center",
             },
             {
-              key: "created_on",
-              label: "Created On",
-              sortable: true,
-              align: "center",
-            },
-            {
               key: "doctor_views",
               label: "Doctor Views",
               sortable: true,
@@ -278,7 +272,7 @@ export default function NewsCrud() {
             },
             { key: "actions", label: "Actions", align: "center" },
           ]}
-          colSpan={8}
+          colSpan={7}
           isLoading={isLoading}
           isEmpty={!isLoading && sortedNews.length === 0}
           loadingMessage="Loading news..."
@@ -313,9 +307,6 @@ export default function NewsCrud() {
                 </TableCell>
                 <TableCell className={centeredCellClass}>
                   {item.created_by ?? "-"}
-                </TableCell>
-                <TableCell className={centeredCellClass}>
-                  {formatDisplayDate(item.created_on)}
                 </TableCell>
                 <TableCell className={centeredCellClass}>
                   {item.doctor_view_count ?? 0}

@@ -127,9 +127,10 @@ export default function AddDoctorForm() {
         ) : undefined
       }
     >
-      <AdminEditFormSection title="Personal Details">
+      <AdminEditFormSection title="Personal Details" hideTitle>
         <AdminEditFormSubSection
           title="Basic Information"
+          hideTitle
           onClear={() => {
             setName("");
             setMobile("");

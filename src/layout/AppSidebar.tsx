@@ -9,7 +9,6 @@ import {
   GridIcon,
   GroupIcon,
   PaperPlaneIcon,
-  PieChartIcon,
   TaskIcon,
   UserCircleIcon,
   UserIcon,
@@ -61,11 +60,6 @@ const navItems: NavItem[] = [
     icon: <DocsIcon />,
     name: "News",
     path: "/news",
-  },
-  {
-    icon: <PieChartIcon />,
-    name: "Stats",
-    path: "/stats",
   },
 ];
 

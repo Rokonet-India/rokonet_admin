@@ -206,22 +206,28 @@ export default function JobView({ jobId }: JobViewProps) {
               title="Contact Information"
               iconClass="fa-solid fa-phone"
             >
-              <AdminDetailField
-                label="Contact 1"
-                value={formatContact(job.contact_1)}
-              />
-              <AdminDetailField
-                label="Contact 2"
-                value={formatContact(job.contact_2)}
-              />
-              <AdminDetailField
-                label="Contact 3"
-                value={formatContact(job.contact_3)}
-              />
-              <AdminDetailField
-                label="Contact 4"
-                value={formatContact(job.contact_4)}
-              />
+              {(() => {
+                const availableContacts = [
+                  job.contact_1,
+                  job.contact_2,
+                  job.contact_3,
+                  job.contact_4,
+                ].filter((c): c is JobContact =>
+                  Boolean(c?.name?.trim() || c?.number?.trim())
+                );
+
+                if (availableContacts.length === 0) {
+                  return <AdminDetailField label="Contact 1" value="-" />;
+                }
+
+                return availableContacts.map((contact, index) => (
+                  <AdminDetailField
+                    key={index}
+                    label={`Contact ${index + 1}`}
+                    value={formatContact(contact)}
+                  />
+                ));
+              })()}
             </AdminDetailSection>
 
             <AdminDetailSection

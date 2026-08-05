@@ -200,9 +200,10 @@ export default function EditProfileForm() {
         ) : undefined
       }
     >
-      <AdminEditFormSection title="Personal Details">
+      <AdminEditFormSection title="Personal Details" hideTitle>
         <AdminEditFormSubSection
           title="Basic Information"
+          hideTitle
           onClear={() => {
             if (user) {
               applyUserData(user);
@@ -248,6 +249,7 @@ export default function EditProfileForm() {
 
         <AdminEditFormSubSection
           title="Additional Personal Details"
+          hideTitle
           onClear={() => {
             setDob("");
             setBloodGroup("");
@@ -294,9 +296,10 @@ export default function EditProfileForm() {
         </AdminEditFormSubSection>
       </AdminEditFormSection>
 
-      <AdminEditFormSection title="Address & Location">
+      <AdminEditFormSection title="Address & Location" hideTitle>
         <AdminEditFormSubSection
           title="Location & Clinic Details"
+          hideTitle
           onClear={() => {
             setCity("");
             setHeadquarters("");
@@ -343,6 +346,7 @@ export default function EditProfileForm() {
 
         <AdminEditFormSubSection
           title="Clinic Address"
+          hideTitle
           onClear={() => setClinicAddress("")}
         >
           <AdminEditFormField label="Clinic Address" className="lg:col-span-4">

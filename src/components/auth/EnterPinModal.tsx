@@ -128,7 +128,7 @@ export default function EnterPinModal({
       onClose={onClose}
       className="w-full max-w-md p-6 sm:p-8"
       showCloseButton={true}
-      backdropClassName="fixed inset-0 h-full w-full bg-black/60 backdrop-blur-md"
+      backdropClassName="fixed inset-0 h-full w-full bg-black/50"
     >
       <div>
         <div className="mb-6">
