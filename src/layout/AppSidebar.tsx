@@ -42,6 +42,11 @@ const navItems: NavItem[] = [
     path: "/activities",
   },
   {
+    icon: <i className="fa-solid fa-coins text-lg" />,
+    name: "Coin Management",
+    path: "/coins",
+  },
+  {
     icon: <PaperPlaneIcon />,
     name: "Send Notification",
     path: "/send-notification",
