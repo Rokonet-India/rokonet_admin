@@ -162,7 +162,7 @@ export default function EditNewsForm({ newsId }: EditNewsFormProps) {
       showFooterActions
       error={
         error ? (
-          <div className="px-4 pt-4 md:px-6">
+          <div className="pt-0">
             <Alert variant="error" title="Unable to update news" message={error} />
           </div>
         ) : undefined

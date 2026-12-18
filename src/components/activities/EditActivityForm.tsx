@@ -63,7 +63,7 @@ export default function EditActivityForm({ activityId }: EditActivityFormProps) 
     setError("");
 
     try {
-      const data = await fetchActivityView(adminId, activityId, session?.accessToken);
+      const data = await fetchActivityView(adminId, activityId);
       applyActivityData(data);
     } catch (err) {
       setError(
@@ -129,8 +129,7 @@ export default function EditActivityForm({ activityId }: EditActivityFormProps) 
           image_url: imageUrl,
           city: city.trim(),
           is_active: Number(isActive),
-        },
-        session?.accessToken
+        }
       );
 
       router.push(`/activities/${activity.id}`);
@@ -164,7 +163,7 @@ export default function EditActivityForm({ activityId }: EditActivityFormProps) 
       showFooterActions
       error={
         error ? (
-          <div className="px-4 pt-4 md:px-6">
+          <div className="pt-0">
             <Alert variant="error" title="Unable to update activity" message={error} />
           </div>
         ) : undefined

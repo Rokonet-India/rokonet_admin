@@ -31,7 +31,7 @@ export default function ConfirmDialog({
 }: ConfirmDialogProps) {
   const confirmButtonClassName =
     variant === "danger"
-      ? "bg-error-500 text-white shadow-theme-xs hover:bg-error-600 disabled:bg-error-200"
+      ? "!bg-rose-600"
       : "";
 
   const handleClose = () => {

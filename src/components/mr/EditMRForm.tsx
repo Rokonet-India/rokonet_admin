@@ -74,7 +74,7 @@ export default function EditMRForm({ mrId }: EditMRFormProps) {
     setError("");
 
     try {
-      const data = await fetchMRView(adminId, mrId, session.accessToken);
+      const data = await fetchMRView(adminId, mrId);
       applyMRData(data);
     } catch (err) {
       setError(
@@ -137,8 +137,7 @@ export default function EditMRForm({ mrId }: EditMRFormProps) {
           designation: designation.trim() || null,
           city: city.trim() || null,
           is_active: Number(isActive),
-        },
-        session.accessToken
+        }
       );
 
       router.push(`/mr/${mr.id}`);
@@ -170,7 +169,7 @@ export default function EditMRForm({ mrId }: EditMRFormProps) {
       showFooterActions
       error={
         error ? (
-          <div className="px-4 pt-4 md:px-6">
+          <div className="pt-0">
             <Alert variant="error" title="Unable to update MR" message={error} />
           </div>
         ) : undefined

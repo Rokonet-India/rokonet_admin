@@ -3,8 +3,7 @@
 import Badge from "@/components/ui/badge/Badge";
 import React from "react";
 
-export const centeredCellClass =
-  "px-4 py-3 text-center text-sm text-gray-700 dark:text-gray-300";
+export const centeredCellClass = "border-b border-slate-100 px-2 py-1.5 text-center text-[13px] whitespace-nowrap text-slate-700 dark:border-slate-700/60 dark:text-slate-300";
 
 export function formatDisplayName(name: string | null | undefined): string {
   if (!name?.trim()) {

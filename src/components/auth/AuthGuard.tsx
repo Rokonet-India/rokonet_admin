@@ -1,35 +1,31 @@
 "use client";
 
-import {
-  clearAuthSession,
-  isAuthenticated,
-  syncAuthCookie,
-} from "@/services/authSession";
+import { logoutUser } from "@/services/authApi";
+import { clearAuthSession, isAuthenticated } from "@/services/authSession";
 import { useRouter } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useSyncExternalStore } from "react";
+
+const noopSubscribe = () => () => {};
 
 export default function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const [isReady, setIsReady] = useState(false);
+  // false during SSR/hydration, true on the client (localStorage is client-only)
+  const isClient = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const isReady = isClient && isAuthenticated();
 
   useEffect(() => {
-    if (isAuthenticated()) {
-      syncAuthCookie();
-      setIsReady(true);
-      return;
-    }
-
-    // Clear any stale session data so the API client doesn't attempt
-    // a token refresh and then redirect with ?reason=session_expired
+    if (!isClient || isReady) return;
+    // No local profile: drop the httpOnly session cookies too, otherwise the
+    // middleware would bounce /signin straight back here.
     clearAuthSession();
-    router.replace("/signin");
-  }, [router]);
+    void logoutUser()
+      .catch(() => undefined)
+      .finally(() => router.replace("/signin"));
+  }, [isClient, isReady, router]);
 
   if (!isReady) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white dark:bg-gray-900">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-brand-500" />
-      </div>
+      <div className="flex min-h-screen items-center justify-center text-xs text-slate-400">Loading…</div>
     );
   }
 

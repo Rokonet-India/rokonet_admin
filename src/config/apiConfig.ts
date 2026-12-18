@@ -2,14 +2,9 @@ export const API_BASE_URL = "https://api.rokonetindia.com";
 
 export const apiEndpoints = {
   auth: {
-    signup: "/common/user/signup",
-    login: "/common/user/login",
+    googleLogin: "/common/user/google_login",
     logout: "/common/user/logout",
     refresh: "/common/auth/refresh",
-    forgotPin: "/common/user/forgot_pin",
-    verifyPinResetOtp: "/common/user/verify_pin_reset_otp",
-    resetPin: "/common/user/reset_pin",
-    checkUser: "/common/user/check_user",
   },
   common: {
     aiGenerate: "/common/ai_generate",

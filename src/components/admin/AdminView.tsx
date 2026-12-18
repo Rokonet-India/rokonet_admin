@@ -95,8 +95,7 @@ export default function AdminView({ adminId }: AdminViewProps) {
 
     try {
       await updateActiveStatus(
-        { user_id: admin.id, is_active: nextIsActive },
-        session.accessToken
+        { user_id: admin.id, is_active: nextIsActive }
       );
       setAdmin((current) =>
         current ? { ...current, is_active: nextIsActive === 1 } : current
@@ -129,8 +128,7 @@ export default function AdminView({ adminId }: AdminViewProps) {
 
     try {
       await deleteAdmin(
-        { admin_id: loggedInAdminId, user_id: admin.id },
-        session.accessToken
+        { admin_id: loggedInAdminId, user_id: admin.id }
       );
       setShowDeleteDialog(false);
       router.push("/admins");
@@ -164,7 +162,7 @@ export default function AdminView({ adminId }: AdminViewProps) {
         isLoading={isLoading}
         error={
           error ? (
-            <div className="px-4 pt-4 md:px-6">
+            <div className="pt-0">
               <Alert variant="error" title="Error" message={error} />
             </div>
           ) : undefined
@@ -172,7 +170,7 @@ export default function AdminView({ adminId }: AdminViewProps) {
       >
         {admin ? (
           <>
-            <div className="border-b border-gray-200 px-4 py-5 dark:border-gray-800 md:px-6">
+            <div className="border-b border-slate-100 py-3 dark:border-gray-800">
               <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
                 <UserAvatar
                   name={admin.name}

@@ -21,55 +21,35 @@ export default function AdminListPagination({
   onPageSizeChange,
   isLoading = false,
 }: AdminListPaginationProps) {
+  if (totalItems === 0) return null;
+
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
-  const start = totalItems === 0 ? 0 : (page - 1) * pageSize + 1;
+  const start = (page - 1) * pageSize + 1;
   const end = Math.min(page * pageSize, totalItems);
 
-  if (totalItems === 0) {
-    return null;
-  }
-
   return (
-    <div className="flex flex-col gap-4 border-t border-gray-200 px-4 py-3 sm:flex-row sm:items-center sm:justify-between dark:border-gray-800 md:px-6">
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <div className="flex items-center gap-2">
         <select
           value={pageSize}
-          onChange={(event) => onPageSizeChange(Number(event.target.value))}
+          onChange={(e) => onPageSizeChange(Number(e.target.value))}
           disabled={isLoading}
-          className="h-9 rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 focus:border-brand-300 focus:outline-hidden focus:ring-2 focus:ring-brand-500/10 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300"
+          className="pill-input"
+          aria-label="Rows per page"
         >
           {pageSizeOptions.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
+            <option key={option} value={option}>{option} / page</option>
           ))}
         </select>
-        <p className="text-sm text-gray-500 dark:text-gray-400">
-          Showing {start} to {end} of {totalItems} entries
-        </p>
+        <span className="tabular-nums">{start}–{end} of {totalItems.toLocaleString()}</span>
       </div>
-
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          disabled={page <= 1 || isLoading}
-          onClick={() => onPageChange(page - 1)}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800"
-          aria-label="Previous page"
-        >
-          <i className="fa-solid fa-chevron-left text-xs" />
+      <div className="flex items-center gap-2 tabular-nums">
+        Page {page} of {totalPages}
+        <button type="button" className="icon-btn" disabled={page <= 1 || isLoading} onClick={() => onPageChange(page - 1)} aria-label="Previous page">
+          <i className="fa-solid fa-chevron-left text-[10px]" />
         </button>
-        <span className="min-w-[90px] text-center text-sm text-gray-600 dark:text-gray-400">
-          Page {page} of {totalPages}
-        </span>
-        <button
-          type="button"
-          disabled={page >= totalPages || isLoading}
-          onClick={() => onPageChange(page + 1)}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800"
-          aria-label="Next page"
-        >
-          <i className="fa-solid fa-chevron-right text-xs" />
+        <button type="button" className="icon-btn" disabled={page >= totalPages || isLoading} onClick={() => onPageChange(page + 1)} aria-label="Next page">
+          <i className="fa-solid fa-chevron-right text-[10px]" />
         </button>
       </div>
     </div>

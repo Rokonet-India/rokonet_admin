@@ -172,7 +172,7 @@ export default function EditAdminForm({ adminId }: EditAdminFormProps) {
       showFooterActions
       error={
         error ? (
-          <div className="px-4 pt-4 md:px-6">
+          <div className="pt-0">
             <Alert variant="error" title="Unable to update admin" message={error} />
           </div>
         ) : undefined

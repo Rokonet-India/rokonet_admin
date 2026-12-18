@@ -22,7 +22,7 @@ import React, { FormEvent, useState } from "react";
 const FORM_ID = "create-job-form";
 
 const selectClassName =
-  "h-11 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:focus:border-brand-800";
+  "h-8 w-full rounded-full border border-gray-300 bg-white px-3 py-1 text-[13px] text-gray-800 focus:border-brand-500 focus:outline-hidden focus:ring-1 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:focus:border-brand-800";
 
 const emptyContact = (): JobContact => ({ name: "", number: "" });
 
@@ -227,7 +227,7 @@ export default function AddJobForm() {
       onSubmit={handleSubmit}
       error={
         error ? (
-          <div className="px-4 pt-4 md:px-6">
+          <div className="pt-0">
             <Alert variant="error" title="Unable to create job" message={error} />
           </div>
         ) : undefined
@@ -385,7 +385,7 @@ export default function AddJobForm() {
                   <button
                     type="button"
                     onClick={() => removeContact(index)}
-                    className="inline-flex h-11 items-center justify-center rounded-lg border border-red-200 bg-white px-3.5 text-red-500 transition hover:bg-red-50 hover:text-red-600 dark:border-red-900/40 dark:bg-gray-900 dark:hover:bg-red-950/30"
+                    className="inline-flex h-8 items-center justify-center rounded-full border border-red-200 bg-white px-3.5 text-red-500 transition hover:bg-red-50 hover:text-red-600 dark:border-red-900/40 dark:bg-gray-900 dark:hover:bg-red-950/30"
                     title="Remove contact"
                   >
                     <i className="fa-solid fa-trash-can text-sm" />

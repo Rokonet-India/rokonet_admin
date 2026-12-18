@@ -4,7 +4,7 @@ import { fetchNewsCategories } from "@/services/newsApi";
 import React, { useEffect, useState } from "react";
 
 const selectClassName =
-  "h-11 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs focus:border-brand-300 focus:outline-hidden focus:ring-3 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:focus:border-brand-800";
+  "h-8 w-full rounded-full border border-gray-300 bg-white px-3 py-1 text-[13px] text-gray-800 focus:border-brand-500 focus:outline-hidden focus:ring-1 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:focus:border-brand-800";
 
 interface NewsCategorySelectProps {
   value: string;

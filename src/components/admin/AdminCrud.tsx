@@ -190,8 +190,7 @@ export default function AdminCrud() {
 
     try {
       await updateActiveStatus(
-        { user_id: admin.id, is_active: nextIsActive },
-        session.accessToken
+        { user_id: admin.id, is_active: nextIsActive }
       );
 
       setAdmins((current) =>
@@ -230,8 +229,7 @@ export default function AdminCrud() {
 
     try {
       await deleteAdmin(
-        { admin_id: adminId, user_id: admin.id },
-        session.accessToken
+        { admin_id: adminId, user_id: admin.id }
       );
       setAdminToDelete(null);
       await loadAdmins();

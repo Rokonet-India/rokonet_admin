@@ -65,7 +65,7 @@ export default function ProfileContent() {
     setError("");
 
     try {
-      const data = await fetchAdminProfile(adminId, session.accessToken);
+      const data = await fetchAdminProfile(adminId);
       setUser(data.user);
     } catch (err) {
       setError(

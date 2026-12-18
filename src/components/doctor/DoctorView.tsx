@@ -49,7 +49,7 @@ export default function DoctorView({ doctorId }: DoctorViewProps) {
     setError("");
 
     try {
-      const data = await fetchDoctorView(adminId, doctorId, session.accessToken);
+      const data = await fetchDoctorView(adminId, doctorId);
       setDoctor(data);
     } catch (err) {
       setError(
@@ -89,8 +89,7 @@ export default function DoctorView({ doctorId }: DoctorViewProps) {
 
     try {
       await updateActiveStatus(
-        { user_id: doctor.id, is_active: nextIsActive },
-        session.accessToken
+        { user_id: doctor.id, is_active: nextIsActive }
       );
       setDoctor((current) =>
         current ? { ...current, is_active: nextIsActive } : current
@@ -123,8 +122,7 @@ export default function DoctorView({ doctorId }: DoctorViewProps) {
 
     try {
       await deleteDoctor(
-        { admin_id: adminId, user_id: doctor.id },
-        session.accessToken
+        { admin_id: adminId, user_id: doctor.id }
       );
       setShowDeleteDialog(false);
       router.push("/doctor");
@@ -157,7 +155,7 @@ export default function DoctorView({ doctorId }: DoctorViewProps) {
         isLoading={isLoading}
         error={
           error ? (
-            <div className="px-4 pt-4 md:px-6">
+            <div className="pt-0">
               <Alert variant="error" title="Error" message={error} />
             </div>
           ) : undefined
@@ -178,7 +176,7 @@ export default function DoctorView({ doctorId }: DoctorViewProps) {
       >
         {doctor ? (
           <>
-            <div className="border-b border-gray-200 px-4 py-5 dark:border-gray-800 md:px-6">
+            <div className="border-b border-slate-100 py-3 dark:border-gray-800">
               <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
                 <UserAvatar
                   name={doctor.name}

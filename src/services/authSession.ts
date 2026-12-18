@@ -1,39 +1,16 @@
+// Non-secret profile info only. Access/refresh tokens are httpOnly cookies set by /api/auth/*.
 export interface AuthSession {
-  mobile: string;
+  mobile?: string;
   loggedIn: boolean;
-  accessToken?: string;
-  refreshToken?: string;
-  tokenType?: string;
   userId?: number;
   name?: string;
   role?: string;
 }
 
 const AUTH_STORAGE_KEY = "rokonet_auth";
-const AUTH_COOKIE_KEY = "rokonet_authenticated";
-
-function setAuthCookie() {
-  if (typeof document === "undefined") {
-    return;
-  }
-
-  document.cookie = `${AUTH_COOKIE_KEY}=1; path=/; SameSite=Lax`;
-}
-
-function clearAuthCookie() {
-  if (typeof document === "undefined") {
-    return;
-  }
-
-  document.cookie = `${AUTH_COOKIE_KEY}=; path=/; max-age=0; SameSite=Lax`;
-}
 
 export function saveAuthSession(session: AuthSession) {
   localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(session));
-
-  if (session.loggedIn) {
-    setAuthCookie();
-  }
 }
 
 export function getAuthSession(): AuthSession | null {
@@ -47,7 +24,8 @@ export function getAuthSession(): AuthSession | null {
   }
 
   try {
-    return JSON.parse(raw) as AuthSession;
+    const { accessToken: _a, refreshToken: _r, tokenType: _t, ...session } = JSON.parse(raw);
+    return session as AuthSession;
   } catch {
     return null;
   }
@@ -55,39 +33,10 @@ export function getAuthSession(): AuthSession | null {
 
 export function clearAuthSession() {
   localStorage.removeItem(AUTH_STORAGE_KEY);
-  clearAuthCookie();
-}
-
-export function syncAuthCookie() {
-  const session = getAuthSession();
-  if (session?.loggedIn && session.accessToken) {
-    setAuthCookie();
-  } else {
-    clearAuthCookie();
-  }
 }
 
 export function isAuthenticated(): boolean {
-  const session = getAuthSession();
-  return Boolean(session?.loggedIn && session?.accessToken);
-}
-
-export function updateAuthTokens(tokens: {
-  accessToken: string;
-  refreshToken?: string;
-  tokenType?: string;
-}) {
-  const session = getAuthSession();
-  if (!session) {
-    return;
-  }
-
-  saveAuthSession({
-    ...session,
-    accessToken: tokens.accessToken,
-    refreshToken: tokens.refreshToken ?? session.refreshToken,
-    tokenType: tokens.tokenType ?? session.tokenType,
-  });
+  return Boolean(getAuthSession()?.loggedIn);
 }
 
 export function updateAuthProfile(fields: {

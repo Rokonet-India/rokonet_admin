@@ -265,7 +265,6 @@ function saveLocalActivitiesStore(activities: Activity[]) {
 
 export async function fetchActivitiesList(
   adminId: number,
-  accessToken?: string,
   page: number = 1,
   pageSize: number = 10
 ): Promise<ActivitiesListResponse> {
@@ -310,7 +309,6 @@ export async function fetchActivitiesList(
 
 export async function createActivity(
   payload: CreateActivityPayload,
-  accessToken?: string
 ): Promise<PromoActivityResponse> {
   const session = getAuthSession();
   const adminId = payload.admin_id || session?.userId || 25;
@@ -428,7 +426,6 @@ export async function createActivity(
 export async function fetchActivityView(
   adminId: number,
   userId: number,
-  accessToken?: string
 ): Promise<ActivityViewResponse> {
   try {
     const url = new URL(`${API_BASE_URL}${apiEndpoints.admin.promoActivityView}`);
@@ -481,7 +478,6 @@ export async function fetchActivityView(
 
 export async function updateActivity(
   payload: UpdateActivityPayload,
-  accessToken?: string
 ): Promise<UpdateActivityResponse> {
   const session = getAuthSession();
   const adminId = payload.admin_id || session?.userId || 25;
@@ -568,7 +564,6 @@ export async function updateActivity(
 
 export async function deleteActivity(
   payload: DeleteActivityPayload,
-  accessToken?: string
 ): Promise<DeleteActivityResponse> {
   const session = getAuthSession();
   const adminId = payload.admin_id || session?.userId || 25;

@@ -87,7 +87,7 @@ export default function EditProfileForm() {
     setError("");
 
     try {
-      const data = await fetchAdminProfile(adminId, session.accessToken);
+      const data = await fetchAdminProfile(adminId);
       applyUserData(data.user);
     } catch (err) {
       setError(
@@ -194,7 +194,7 @@ export default function EditProfileForm() {
       hideEntityBreadcrumb
       error={
         error ? (
-          <div className="px-4 pt-4 md:px-6">
+          <div className="pt-0">
             <Alert variant="error" title="Unable to update profile" message={error} />
           </div>
         ) : undefined

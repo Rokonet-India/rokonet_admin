@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
+import PageShell from "@/components/common/PageShell";
 import React, { useCallback, useEffect, useState } from "react";
 import CoinOverviewTab from "./CoinOverviewTab";
 import CoinConfigurationTab from "./CoinConfigurationTab";
 import CoinPackagesTab from "./CoinPackagesTab";
-import useGoBack from "@/hooks/useGoBack";
 import {
   CoinConfigItem,
   CoinConfiguration,
@@ -34,7 +33,6 @@ import {
 type TabKey = "overview" | "configuration" | "packages";
 
 export default function CoinManagement() {
-  const goBack = useGoBack();
   const [activeTab, setActiveTab] = useState<TabKey>("overview");
   const [config, setConfig] = useState<CoinConfiguration>(() =>
     getStoredCoinConfiguration()
@@ -470,78 +468,31 @@ export default function CoinManagement() {
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Breadcrumb Navigation */}
-      <nav className="text-sm text-gray-500 dark:text-gray-400">
-        <ol className="flex items-center gap-2">
-          <li>
-            <Link
-              href="/"
-              className="transition hover:text-brand-500 dark:hover:text-brand-400"
-            >
-              Home
-            </Link>
-          </li>
-          <li>
-            <i className="fa-solid fa-chevron-right text-[10px] text-gray-400" />
-          </li>
-          <li className="font-medium text-gray-800 dark:text-white/90">
-            Coin Management
-          </li>
-        </ol>
-      </nav>
-
-      {/* Page Title Header with Left Back Button & Centered Heading */}
-      <div className="relative flex items-center justify-between py-1">
-        <button
-          type="button"
-          onClick={goBack}
-          className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-2xs transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800"
-        >
-          <i className="fa-solid fa-arrow-left text-xs" />
-          <span>Back</span>
-        </button>
-
-        <div className="absolute left-1/2 -translate-x-1/2 text-center">
-          <h1 className="text-xl font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-2xl">
-            Coin Management
-          </h1>
-        </div>
-
-        <div className="w-[82px]" aria-hidden="true" />
-      </div>
-
-      {/* Tab Navigation Navigation Bar */}
-      <div className="border-b border-gray-200 dark:border-gray-800">
-        <nav className="flex space-x-2 sm:space-x-4 overflow-x-auto no-scrollbar" aria-label="Tabs">
+    <PageShell
+      title="Coin Management"
+      backHref="/"
+      actions={
+        <div className="inline-flex flex-wrap rounded-full border border-slate-200 p-0.5" role="tablist" aria-label="Coin sections">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.key;
             return (
               <button
                 key={tab.key}
                 type="button"
+                role="tab"
+                aria-selected={isActive}
                 onClick={() => setActiveTab(tab.key)}
-                className={`group inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-3 text-xs font-semibold sm:px-4 sm:text-sm transition-all duration-150 ${
-                  isActive
-                    ? "border-brand-500 text-brand-600 dark:border-brand-400 dark:text-brand-400"
-                    : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:border-gray-700 dark:hover:text-gray-200"
-                }`}
+                className={`btn ${isActive ? "bg-violet-600 text-white" : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/5"}`}
               >
-                <i
-                  className={`${tab.iconClass} text-xs sm:text-sm transition-colors ${
-                    isActive
-                      ? "text-brand-500 dark:text-brand-400"
-                      : "text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300"
-                  }`}
-                />
-                <span>{tab.label}</span>
+                <i className={`${tab.iconClass} text-xs`} />
+                {tab.label}
                 {tab.badge}
               </button>
             );
           })}
-        </nav>
-      </div>
-
+        </div>
+      }
+    >
       {/* Tab Content Display */}
       <div>
         {activeTab === "overview" && (
@@ -588,6 +539,6 @@ export default function CoinManagement() {
           />
         )}
       </div>
-    </div>
+    </PageShell>
   );
 }

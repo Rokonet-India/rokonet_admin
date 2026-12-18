@@ -11,31 +11,8 @@ export interface TableRowActionsProps {
   className?: string;
 }
 
-const actionButtonBase =
-  "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-sm text-white transition-colors";
-
-function ActionLink({
-  href,
-  label,
-  className,
-  iconClass,
-}: {
-  href: string;
-  label: string;
-  className: string;
-  iconClass: string;
-}) {
-  return (
-    <Link
-      href={href}
-      aria-label={label}
-      title={label}
-      className={`${actionButtonBase} ${className}`}
-    >
-      <i className={iconClass} />
-    </Link>
-  );
-}
+/** Algova row actions: solid round buttons, white icons, colour = meaning (sky view, amber edit, rose delete). */
+const base = "inline-flex size-7 shrink-0 items-center justify-center rounded-full text-xs text-white";
 
 export default function TableRowActions({
   viewHref,
@@ -45,22 +22,16 @@ export default function TableRowActions({
   className = "",
 }: TableRowActionsProps) {
   return (
-    <div className={`flex flex-nowrap items-center gap-1.5 ${className}`}>
+    <div className={`flex flex-nowrap items-center justify-center gap-2 ${className}`}>
       {viewHref && (
-        <ActionLink
-          href={viewHref}
-          label="View"
-          className="bg-brand-500 hover:bg-brand-600"
-          iconClass="fa-solid fa-eye"
-        />
+        <Link href={viewHref} aria-label="View" title="View" className={`${base} bg-sky-500 hover:bg-sky-600`}>
+          <i className="fa-solid fa-eye" />
+        </Link>
       )}
       {editHref && (
-        <ActionLink
-          href={editHref}
-          label="Edit"
-          className="bg-warning-500 hover:bg-warning-600"
-          iconClass="fa-solid fa-pen-to-square"
-        />
+        <Link href={editHref} aria-label="Edit" title="Edit" className={`${base} bg-amber-500 hover:bg-amber-600`}>
+          <i className="fa-solid fa-pen" />
+        </Link>
       )}
       {onDelete && (
         <button
@@ -69,7 +40,7 @@ export default function TableRowActions({
           title="Delete"
           disabled={deleteDisabled}
           onClick={onDelete}
-          className={`${actionButtonBase} bg-error-500 hover:bg-error-600 disabled:cursor-not-allowed disabled:opacity-50`}
+          className={`${base} bg-rose-600 hover:brightness-90 disabled:cursor-not-allowed disabled:opacity-50`}
         >
           <i className="fa-solid fa-trash" />
         </button>

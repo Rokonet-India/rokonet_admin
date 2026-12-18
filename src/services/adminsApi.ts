@@ -175,7 +175,6 @@ export interface DeleteAdminResponse {
 
 export async function deleteAdmin(
   payload: DeleteAdminPayload,
-  _accessToken?: string
 ): Promise<DeleteAdminResponse> {
   const url = new URL(`${API_BASE_URL}${apiEndpoints.admin.adminDelete}`);
   url.searchParams.set("admin_id", String(payload.admin_id));

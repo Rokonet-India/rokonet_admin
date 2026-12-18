@@ -113,7 +113,6 @@ const MOCK_MRS_FALLBACK: MR[] = [
 
 export async function fetchMRsList(
   adminId: number,
-  _accessToken?: string
 ): Promise<MRsListResponse> {
   try {
     const url = new URL(`${API_BASE_URL}${apiEndpoints.admin.mrsList}`);
@@ -139,7 +138,6 @@ export async function fetchMRsList(
 
 export async function createMR(
   payload: CreateMRPayload,
-  _accessToken?: string
 ): Promise<CreateMRResponse> {
   const { response, data } = await authFetchJson<CreateMRResponse>(
     `${API_BASE_URL}${apiEndpoints.admin.mrsCreate}`,
@@ -159,7 +157,6 @@ export async function createMR(
 export async function fetchMRView(
   adminId: number,
   userId: number,
-  _accessToken?: string
 ): Promise<MRViewResponse> {
   const url = new URL(`${API_BASE_URL}${apiEndpoints.admin.mrsView}`);
   url.searchParams.set("admin_id", String(adminId));
@@ -179,7 +176,6 @@ export async function fetchMRView(
 
 export async function updateMR(
   payload: UpdateMRPayload,
-  _accessToken?: string
 ): Promise<UpdateMRResponse> {
   const { response, data } = await authFetchJson<UpdateMRResponse>(
     `${API_BASE_URL}${apiEndpoints.admin.mrsUpdate}`,
@@ -208,7 +204,6 @@ export interface DeleteMRResponse {
 
 export async function deleteMR(
   payload: DeleteMRPayload,
-  _accessToken?: string
 ): Promise<DeleteMRResponse> {
   const url = new URL(`${API_BASE_URL}${apiEndpoints.admin.mrsDelete}`);
   url.searchParams.set("admin_id", String(payload.admin_id));
@@ -239,7 +234,6 @@ export interface ToggleMRStatusResponse {
 
 export async function toggleMRStatus(
   payload: ToggleMRStatusPayload,
-  _accessToken?: string
 ): Promise<ToggleMRStatusResponse> {
   const { response, data } = await authFetchJson<ToggleMRStatusResponse>(
     `${API_BASE_URL}${apiEndpoints.admin.mrsToggleStatus}`,

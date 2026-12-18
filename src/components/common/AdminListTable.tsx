@@ -1,10 +1,3 @@
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import React from "react";
 
 export interface AdminListColumn {
@@ -16,17 +9,8 @@ export interface AdminListColumn {
 
 type ColumnInput = string | AdminListColumn;
 
-function normalizeColumn(column: ColumnInput): AdminListColumn {
-  if (typeof column === "string") {
-    return { key: column, label: column, sortable: false, align: "start" };
-  }
-
-  return {
-    sortable: false,
-    align: "start",
-    ...column,
-  };
-}
+const normalizeColumn = (column: ColumnInput): AdminListColumn =>
+  typeof column === "string" ? { key: column, label: column } : column;
 
 interface AdminListTableProps {
   columns: ColumnInput[];
@@ -41,97 +25,70 @@ interface AdminListTableProps {
   children: React.ReactNode;
 }
 
+/** Algova table: one pill-shaped header row, compact rows with hairline rules, violet hover. */
 export default function AdminListTable({
   columns,
   colSpan,
   isLoading = false,
   isEmpty = false,
-  loadingMessage = "Loading...",
-  emptyMessage = "No records found.",
+  loadingMessage = "Loading…",
+  emptyMessage = "No records found",
   sortKey,
   sortDirection = "asc",
   onSort,
   children,
 }: AdminListTableProps) {
-  const normalizedColumns = columns.map(normalizeColumn);
+  const th =
+    "bg-slate-100 px-2 py-1.5 text-xs font-semibold whitespace-nowrap text-slate-600 first:rounded-l-full first:pl-3 last:rounded-r-full last:pr-3 dark:bg-white/5 dark:text-slate-300";
 
   return (
     <div className="w-full overflow-x-auto">
-      <Table className="min-w-full">
-        <TableHeader className="border-b border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-900/50">
-          <TableRow>
-            {normalizedColumns.map((column) => {
-              const isSorted = sortKey === column.key;
-              const alignClass =
-                column.align === "center" ? "text-center" : "text-start";
-
-              if (column.sortable && onSort) {
-                return (
-                  <TableCell
-                    key={column.key}
-                    isHeader
-                    className={`px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400 ${alignClass}`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => onSort(column.key)}
-                      className={`inline-flex w-full items-center gap-1 transition hover:text-gray-900 dark:hover:text-white/90 ${
-                        column.align === "center"
-                          ? "justify-center"
-                          : "justify-start"
-                      }`}
-                    >
-                      <span>{column.label}</span>
-                      <i
-                        className={`fa-solid text-[10px] ${
-                          isSorted
-                            ? sortDirection === "asc"
-                              ? "fa-chevron-up text-brand-500"
-                              : "fa-chevron-down text-brand-500"
-                            : "fa-sort text-gray-400"
-                        }`}
-                      />
-                    </button>
-                  </TableCell>
-                );
+      <table className="w-full border-collapse text-[13px]">
+        <thead>
+          <tr>
+            {columns.map(normalizeColumn).map((column) => {
+              const align = column.align === "start" ? "text-left" : "text-center";
+              if (!column.sortable || !onSort) {
+                return <th key={column.key} className={`${th} ${align}`}>{column.label}</th>;
               }
-
+              const isSorted = sortKey === column.key;
               return (
-                <TableCell
+                <th
                   key={column.key}
-                  isHeader
-                  className={`px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400 ${alignClass}`}
+                  className={`${th} ${align}`}
+                  aria-sort={isSorted ? (sortDirection === "asc" ? "ascending" : "descending") : undefined}
                 >
-                  {column.label}
-                </TableCell>
+                  <button
+                    type="button"
+                    onClick={() => onSort(column.key)}
+                    className={`inline-flex items-center gap-1 hover:text-slate-900 dark:hover:text-white ${column.align === "start" ? "" : "justify-center"}`}
+                  >
+                    {column.label}
+                    <i
+                      className={`fa-solid text-[9px] ${
+                        isSorted
+                          ? `${sortDirection === "asc" ? "fa-chevron-up" : "fa-chevron-down"} text-violet-600 dark:text-violet-400`
+                          : "fa-sort text-slate-400"
+                      }`}
+                    />
+                  </button>
+                </th>
               );
             })}
-          </TableRow>
-        </TableHeader>
-        <TableBody className="divide-y divide-gray-100 dark:divide-white/[0.05]">
-          {isLoading && isEmpty ? (
-            <TableRow>
-              <TableCell
-                colSpan={colSpan}
-                className="px-4 py-10 text-center text-sm text-gray-500 dark:text-gray-400"
-              >
-                {loadingMessage}
-              </TableCell>
-            </TableRow>
-          ) : isEmpty ? (
-            <TableRow>
-              <TableCell
-                colSpan={colSpan}
-                className="px-4 py-10 text-center text-sm text-gray-500 dark:text-gray-400"
-              >
-                {emptyMessage}
-              </TableCell>
-            </TableRow>
+          </tr>
+        </thead>
+        <tbody className="[&>tr:hover]:bg-violet-50/50 dark:[&>tr:hover]:bg-violet-500/5">
+          {isEmpty ? (
+            <tr>
+              <td colSpan={colSpan} className="px-2 py-6 text-center text-xs text-slate-400">
+                {isLoading ? loadingMessage : emptyMessage}
+              </td>
+            </tr>
           ) : (
             children
           )}
-        </TableBody>
-      </Table>
+        </tbody>
+      </table>
     </div>
   );
 }

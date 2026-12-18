@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/signin", "/signup", "/reset-password"];
+// /api/* handles its own auth (401 from the proxy).
+const PUBLIC_PATHS = ["/signin", "/signup", "/reset-password", "/api"];
 
 function isPublicPath(pathname: string) {
   return PUBLIC_PATHS.some(
@@ -11,8 +12,8 @@ function isPublicPath(pathname: string) {
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const isAuthenticated =
-    request.cookies.get("rokonet_authenticated")?.value === "1";
+  // httpOnly refresh cookie set by /api/auth/login (readable here, not by browser JS)
+  const isAuthenticated = Boolean(request.cookies.get("rk_rt")?.value);
 
   if (!isAuthenticated && !isPublicPath(pathname)) {
     const signInUrl = new URL("/signin", request.url);

@@ -1,9 +1,12 @@
 "use client";
 
+import Badge from "@/components/ui/badge/Badge";
+import PageShell from "@/components/common/PageShell";
 import { formatDisplayDate } from "@/utils/dateUtils";
 import Link from "next/link";
 import React from "react";
 
+/** Label over value, Algova detail style. */
 export function AdminDetailField({
   label,
   value,
@@ -15,29 +18,18 @@ export function AdminDetailField({
   valueClassName?: string;
   children?: React.ReactNode;
 }) {
-  const display =
-    value === null || value === undefined || value === ""
-      ? "-"
-      : String(value);
-
+  const display = value === null || value === undefined || value === "" ? "-" : String(value);
   return (
-    <div>
-      {children ? (
-        <div className={`text-base font-semibold text-gray-800 dark:text-white/90 ${valueClassName}`}>
-          {children}
-        </div>
-      ) : (
-        <p
-          className={`text-base font-semibold text-gray-800 dark:text-white/90 ${valueClassName}`}
-        >
-          {display}
-        </p>
-      )}
-      <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{label}</p>
+    <div className="min-w-0">
+      <dt className="text-xs text-slate-500">{label}</dt>
+      <dd className={`text-[13px] font-medium break-words text-slate-900 dark:text-white ${valueClassName}`}>
+        {children ?? display}
+      </dd>
     </div>
   );
 }
 
+/** Titled block inside the page card: heading and a rule between blocks, never a card of its own. */
 export function AdminDetailSection({
   title,
   iconClass,
@@ -48,22 +40,28 @@ export function AdminDetailSection({
   children: React.ReactNode;
 }) {
   return (
-    <div className="border-b border-gray-200 px-4 py-5 last:border-b-0 dark:border-gray-800 md:px-6">
-      <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-white/90">
-        {iconClass ? (
-          <i className={`${iconClass} text-gray-500 dark:text-gray-400`} />
-        ) : null}
+    <div className="border-t border-slate-100 pt-3 pb-3 first:border-t-0 first:pt-0 dark:border-slate-700">
+      <h2 className="section-title mb-2 flex items-center gap-1.5">
+        {iconClass && <i className={`${iconClass} text-[11px]`} />}
         {title}
-      </div>
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {children}
-      </div>
+      </h2>
+      <dl className="grid gap-x-3 gap-y-2 sm:grid-cols-2 lg:grid-cols-4">{children}</dl>
     </div>
   );
 }
 
-function hasAuditValue(value: string | null | undefined) {
-  return value !== null && value !== undefined && String(value).trim() !== "";
+const hasValue = (value: string | null | undefined) =>
+  value !== null && value !== undefined && String(value).trim() !== "";
+
+function AuditLine({ label, by, on }: { label: string; by?: string | null; on?: string | null }) {
+  if (!hasValue(by) && !hasValue(on)) return <span />;
+  return (
+    <span>
+      {label}
+      {hasValue(by) && <> by <b className="font-medium text-slate-700 dark:text-slate-300">{by}</b></>}
+      {hasValue(on) && <> on {formatDisplayDate(on, "")}</>}
+    </span>
+  );
 }
 
 interface AdminDetailViewLayoutProps {
@@ -109,136 +107,52 @@ export default function AdminDetailViewLayout({
   children,
   footerExtra,
 }: AdminDetailViewLayoutProps) {
-  const isActiveStatus = isActive === 1;
-  const showCreatedAudit =
-    hasAuditValue(createdBy) || hasAuditValue(createdOn);
-  const showUpdatedAudit =
-    hasAuditValue(updatedBy) || hasAuditValue(updatedOn);
-  const showAuditFooter = showCreatedAudit || showUpdatedAudit;
+  const active = isActive === 1;
+  const hasToggle = showActiveToggle && !!onToggleActive;
+  const showAudit = [createdBy, createdOn, updatedBy, updatedOn].some(hasValue);
 
   return (
-    <div className="space-y-4">
-      <nav className="text-sm text-gray-500 dark:text-gray-400">
-        <ol className="flex flex-wrap items-center gap-2">
-          <li>
-            <Link
-              href="/"
-              className="hover:text-brand-500 dark:hover:text-brand-400"
-            >
-              Home
-            </Link>
-          </li>
-          <li>
-            <i className="fa-solid fa-chevron-right text-[10px] text-gray-400" />
-          </li>
-          <li>
-            <Link
-              href={listHref}
-              className="hover:text-brand-500 dark:hover:text-brand-400"
-            >
-              {listLabel}
-            </Link>
-          </li>
-          <li>
-            <i className="fa-solid fa-chevron-right text-[10px] text-gray-400" />
-          </li>
-          <li className="font-medium text-gray-800 dark:text-white/90">
-            {entityName}
-          </li>
-        </ol>
-      </nav>
-
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-white/[0.03]">
-        <div className="grid grid-cols-1 gap-4 px-4 py-4 sm:grid-cols-[1fr_auto_1fr] sm:items-center md:px-6">
-          <div className="flex items-center justify-start">
-            <Link
-              href={listHref}
-              className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800"
-            >
-              <i className="fa-solid fa-arrow-left" />
-              Back
-            </Link>
-          </div>
-
-          <h1 className="text-center text-xl font-semibold text-gray-800 dark:text-white/90">
-            {entityName}
-          </h1>
-
-          <div className="flex flex-wrap items-center justify-start gap-2 sm:justify-end">
-            {headerExtra}
-            <Link
-              href={editHref}
-              className="inline-flex items-center gap-2 rounded-lg bg-warning-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-warning-600"
-            >
-              <i className="fa-solid fa-pen-to-square" />
-              Update
-            </Link>
-            {showActiveToggle && onToggleActive ? (
-              <button
-                type="button"
-                onClick={onToggleActive}
-                disabled={isLoading || isTogglingActive}
-                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${
-                  isActiveStatus
-                    ? "bg-success-500 text-white hover:bg-success-600"
-                    : "bg-gray-200 text-gray-500 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-400 dark:hover:bg-gray-600"
-                }`}
-              >
-                <i
-                  className={`fa-solid ${isActiveStatus ? "fa-toggle-on" : "fa-toggle-off"}`}
-                />
-                {isTogglingActive
-                  ? "Updating..."
-                  : isActiveStatus
-                    ? "Active"
-                    : "Inactive"}
-              </button>
-            ) : null}
+    <PageShell
+      title={
+        <span className="flex items-center gap-2">
+          {entityName}
+          {hasToggle && !isLoading && <Badge size="sm" color={active ? "success" : "error"}>{active ? "Active" : "Inactive"}</Badge>}
+        </span>
+      }
+      crumbs={[[listLabel, listHref]]}
+      backHref={listHref}
+      actions={
+        <>
+          {headerExtra}
+          <Link href={editHref} className="btn-outline-warning">
+            <i className="fa-solid fa-pen text-xs" /> Update
+          </Link>
+          {hasToggle && (
             <button
               type="button"
-              onClick={onDelete}
-              disabled={isLoading || isDeleting}
-              className="inline-flex items-center gap-2 rounded-lg bg-error-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-error-600 disabled:cursor-not-allowed disabled:opacity-50"
+              onClick={onToggleActive}
+              disabled={isLoading || isTogglingActive}
+              className={active ? "btn-outline-gray" : "btn-outline-success"}
             >
-              <i className="fa-solid fa-trash" />
-              Delete
+              <i className={`fa-solid ${active ? "fa-toggle-off" : "fa-toggle-on"} text-xs`} />
+              {isTogglingActive ? "Updating…" : active ? "Deactivate" : "Activate"}
             </button>
-          </div>
-        </div>
-
-        {error}
-
-        <div className="min-h-[120px]">
-          {isLoading ? (
-            <p className="px-4 py-8 text-sm text-gray-500 dark:text-gray-400 md:px-6">
-              Loading details...
-            </p>
-          ) : (
-            children
           )}
+          <button type="button" onClick={onDelete} disabled={isLoading || isDeleting} className="btn-outline-danger">
+            <i className="fa-solid fa-trash text-xs" /> Delete
+          </button>
+        </>
+      }
+    >
+      {error && <div className="mb-2">{error}</div>}
+      {isLoading ? <div className="py-6 text-center text-xs text-slate-400">Loading…</div> : children}
+      {footerExtra}
+      {!isLoading && showAudit && (
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-slate-100 pt-2 text-xs text-slate-500 dark:border-slate-700">
+          <AuditLine label="Created" by={createdBy} on={createdOn} />
+          <AuditLine label="Updated" by={updatedBy} on={updatedOn} />
         </div>
-
-        {footerExtra}
-
-        {!isLoading && showAuditFooter ? (
-          <div className="flex flex-col gap-2 border-t border-gray-200 px-4 py-3 text-xs text-gray-500 dark:border-gray-800 dark:text-gray-400 sm:flex-row sm:items-center sm:justify-between md:px-6">
-            {showCreatedAudit ? (
-              <p>
-                {createdBy ? `Created By ${createdBy}` : ""}
-                {createdBy && hasAuditValue(createdOn) ? " On " : ""}
-                {hasAuditValue(createdOn) ? formatDisplayDate(createdOn, "") : ""}
-              </p>
-            ) : null}
-            {showUpdatedAudit ? (
-              <p>
-                {updatedBy ? `Updated By ${updatedBy}` : ""}
-                {updatedBy && hasAuditValue(updatedOn) ? " On " : ""}
-                {hasAuditValue(updatedOn) ? formatDisplayDate(updatedOn, "") : ""}
-              </p>
-            ) : null}
-          </div>
-        ) : null}
-      </div>
-    </div>
+      )}
+    </PageShell>
   );
 }

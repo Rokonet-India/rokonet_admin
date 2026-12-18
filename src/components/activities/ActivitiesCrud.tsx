@@ -114,7 +114,6 @@ export default function ActivitiesCrud() {
     try {
       const data = await fetchActivitiesList(
         adminId,
-        session?.accessToken,
         page,
         pageSize
       );
@@ -205,8 +204,7 @@ export default function ActivitiesCrud() {
 
     try {
       await updateActiveStatus(
-        { user_id: activity.id, is_active: nextIsActive },
-        session.accessToken
+        { user_id: activity.id, is_active: nextIsActive }
       );
 
       setActivities((current) =>
@@ -243,8 +241,7 @@ export default function ActivitiesCrud() {
 
     try {
       await deleteActivity(
-        { admin_id: adminId, user_id: activity.id },
-        session.accessToken
+        { admin_id: adminId, user_id: activity.id }
       );
       setActivityToDelete(null);
       await loadActivities();

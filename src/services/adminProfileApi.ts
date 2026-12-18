@@ -32,7 +32,6 @@ export interface AdminProfileApiResponse {
 
 export async function fetchAdminProfile(
   adminId: number,
-  _accessToken?: string
 ): Promise<AdminProfileApiResponse> {
   const url = new URL(`${API_BASE_URL}${apiEndpoints.admin.profile}`);
   url.searchParams.set("admin_id", String(adminId));

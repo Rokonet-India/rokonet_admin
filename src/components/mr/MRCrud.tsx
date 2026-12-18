@@ -126,7 +126,7 @@ export default function MRCrud() {
     setError("");
 
     try {
-      const data = await fetchMRsList(adminId, session.accessToken);
+      const data = await fetchMRsList(adminId);
       setMRs(data.data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load MRs.");
@@ -250,8 +250,7 @@ export default function MRCrud() {
 
     try {
       await updateActiveStatus(
-        { user_id: mr.id, is_active: nextIsActive },
-        session.accessToken
+        { user_id: mr.id, is_active: nextIsActive }
       );
 
       setMRs((current) =>
@@ -287,7 +286,7 @@ export default function MRCrud() {
     setError("");
 
     try {
-      await deleteMR({ admin_id: adminId, user_id: mr.id }, session.accessToken);
+      await deleteMR({ admin_id: adminId, user_id: mr.id });
       setMrToDelete(null);
       await loadMRs();
     } catch (err) {

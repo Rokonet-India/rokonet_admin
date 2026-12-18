@@ -17,7 +17,6 @@ export interface UpdateActiveStatusResponse {
 
 export async function updateActiveStatus(
   payload: UpdateActiveStatusPayload,
-  _accessToken?: string
 ): Promise<UpdateActiveStatusResponse> {
   const { response, data } = await authFetchJson<UpdateActiveStatusResponse>(
     `${API_BASE_URL}${apiEndpoints.common.updateActiveStatus}`,

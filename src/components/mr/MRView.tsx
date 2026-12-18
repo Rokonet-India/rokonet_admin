@@ -49,7 +49,7 @@ export default function MRView({ mrId }: MRViewProps) {
     setError("");
 
     try {
-      const data = await fetchMRView(adminId, mrId, session.accessToken);
+      const data = await fetchMRView(adminId, mrId);
       setMR(data);
     } catch (err) {
       setError(
@@ -89,8 +89,7 @@ export default function MRView({ mrId }: MRViewProps) {
 
     try {
       await updateActiveStatus(
-        { user_id: mr.id, is_active: nextIsActive },
-        session.accessToken
+        { user_id: mr.id, is_active: nextIsActive }
       );
       setMR((current) =>
         current ? { ...current, is_active: nextIsActive } : current
@@ -122,7 +121,7 @@ export default function MRView({ mrId }: MRViewProps) {
     setError("");
 
     try {
-      await deleteMR({ admin_id: adminId, user_id: mr.id }, session.accessToken);
+      await deleteMR({ admin_id: adminId, user_id: mr.id });
       setShowDeleteDialog(false);
       router.push("/mr");
     } catch (err) {
@@ -152,7 +151,7 @@ export default function MRView({ mrId }: MRViewProps) {
         isLoading={isLoading}
         error={
           error ? (
-            <div className="px-4 pt-4 md:px-6">
+            <div className="pt-0">
               <Alert variant="error" title="Error" message={error} />
             </div>
           ) : undefined
@@ -173,7 +172,7 @@ export default function MRView({ mrId }: MRViewProps) {
       >
         {mr ? (
           <>
-            <div className="border-b border-gray-200 px-4 py-5 dark:border-gray-800 md:px-6">
+            <div className="border-b border-slate-100 py-3 dark:border-gray-800">
               <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
                 <UserAvatar
                   name={mr.name}

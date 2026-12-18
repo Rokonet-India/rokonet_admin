@@ -87,8 +87,7 @@ const STATE_CITY_MAP: Record<string, string[]> = {
   "Madhya Pradesh": ["Bhopal", "Indore", "Gwalior", "Jabalpur", "Ujjain"],
 };
 
-const cellClass =
-  "px-4 py-3 text-center text-sm text-gray-700 dark:text-gray-300";
+const cellClass = "border-b border-slate-100 px-2 py-1.5 text-center text-[13px] whitespace-nowrap text-slate-700 dark:border-slate-700/60 dark:text-slate-300";
 
 interface CustomMultiSelectProps {
   label: string;
@@ -320,10 +319,10 @@ export default function SendNotificationForm() {
     setIsLoadingHistory(true);
     try {
       const [mrsRes, drsRes, statesRes, historyRes] = await Promise.all([
-        fetchMRsList(adminId, session?.accessToken).catch(() => ({ data: [] })),
-        fetchDoctorsList(adminId, session?.accessToken).catch(() => ({ data: [] })),
+        fetchMRsList(adminId).catch(() => ({ data: [] })),
+        fetchDoctorsList(adminId).catch(() => ({ data: [] })),
         fetchStatesList().catch(() => ({ states: [] })),
-        fetchNotificationsList(adminId, session?.accessToken).catch(() => ({ data: [] })),
+        fetchNotificationsList(adminId).catch(() => ({ data: [] })),
       ]);
 
       setMrList(mrsRes.data || []);
@@ -453,8 +452,7 @@ export default function SendNotificationForm() {
           doctors: selectedDoctors,
           states: selectedStates,
           cities: selectedCities,
-        },
-        session?.accessToken
+        }
       );
 
       const msg = res.recipient_count !== undefined
@@ -494,14 +492,14 @@ export default function SendNotificationForm() {
       onSubmit={handleSubmit}
       error={
         error ? (
-          <div className="px-4 pt-4 md:px-6">
+          <div className="pt-0">
             <Alert variant="error" title="Error" message={error} />
           </div>
         ) : undefined
       }
     >
       {successMsg && (
-        <div className="px-4 pt-4 md:px-6">
+        <div className="pt-0">
           <Alert variant="success" title="Success" message={successMsg} />
         </div>
       )}

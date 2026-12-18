@@ -79,7 +79,7 @@ export default function EditDoctorForm({ doctorId }: EditDoctorFormProps) {
     setError("");
 
     try {
-      const data = await fetchDoctorView(adminId, doctorId, session.accessToken);
+      const data = await fetchDoctorView(adminId, doctorId);
       applyDoctorData(data);
     } catch (err) {
       setError(
@@ -143,8 +143,7 @@ export default function EditDoctorForm({ doctorId }: EditDoctorFormProps) {
           designation: designation.trim() || null,
           city: city.trim() || null,
           is_active: Number(isActive),
-        },
-        session.accessToken
+        }
       );
 
       router.push(`/doctor/${doctor.id}`);
@@ -178,7 +177,7 @@ export default function EditDoctorForm({ doctorId }: EditDoctorFormProps) {
       showFooterActions
       error={
         error ? (
-          <div className="px-4 pt-4 md:px-6">
+          <div className="pt-0">
             <Alert variant="error" title="Unable to update doctor" message={error} />
           </div>
         ) : undefined

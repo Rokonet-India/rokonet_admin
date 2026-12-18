@@ -3,10 +3,9 @@
 import React, { useEffect, useState } from "react";
 import Button from "@/components/ui/button/Button";
 import Alert from "@/components/ui/alert/Alert";
-import MobileVerificationModal from "@/components/auth/MobileVerificationModal";
-import EnterPinModal from "@/components/auth/EnterPinModal";
-import ForgotPinModal from "@/components/auth/ForgotPinModal";
-import { isAuthenticated, syncAuthCookie } from "@/services/authSession";
+import { googleLogin, isAdminOrSuperAdminRole } from "@/services/authApi";
+import { isAuthenticated, saveAuthSession } from "@/services/authSession";
+import { getGoogleIdToken } from "@/services/googleAuth";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 
@@ -14,10 +13,8 @@ export default function SignInForm() {
   const router = useRouter();
   const [sessionExpired, setSessionExpired] = useState(false);
 
-  const [showMobileModal, setShowMobileModal] = useState(true);
-  const [showPinModal, setShowPinModal] = useState(false);
-  const [showForgotPin, setShowForgotPin] = useState(false);
-  const [verifiedMobile, setVerifiedMobile] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -30,36 +27,35 @@ export default function SignInForm() {
     }
 
     if (isAuthenticated()) {
-      syncAuthCookie();
       router.replace("/");
     }
   }, [router]);
 
-  const handleOpenMobileModal = () => {
-    setShowPinModal(false);
-    setShowForgotPin(false);
-    setShowMobileModal(true);
-  };
+  const handleGoogleLogin = async () => {
+    setError("");
+    setLoading(true);
+    try {
+      const idToken = await getGoogleIdToken();
+      if (!idToken) return;
 
-  const handleMobileVerificationSuccess = (mobile: string) => {
-    setVerifiedMobile(mobile);
-    setShowMobileModal(false);
-    setShowPinModal(true);
-  };
+      const response = await googleLogin(idToken);
+      if (!isAdminOrSuperAdminRole(response.role)) {
+        setError("Only Admin and Super Admin users are allowed to log in.");
+        return;
+      }
 
-  const handleChangeMobile = () => {
-    setShowPinModal(false);
-    setShowMobileModal(true);
-  };
-
-  const handleOpenForgotPin = () => {
-    setShowPinModal(false);
-    setShowForgotPin(true);
-  };
-
-  const handleClosePinModal = () => {
-    setShowPinModal(false);
-    setShowMobileModal(true);
+      saveAuthSession({
+        loggedIn: true,
+        userId: response.id,
+        name: response.name,
+        role: response.role,
+      });
+      router.push("/");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Google sign-in failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -81,7 +77,7 @@ export default function SignInForm() {
                 Welcome to RoKonet
               </h1>
               <p className="text-sm text-gray-500 dark:text-gray-400">
-                Click the button below to initiate modal authentication.
+                Sign in with your registered Google account.
               </p>
             </div>
 
@@ -95,48 +91,26 @@ export default function SignInForm() {
               </div>
             )}
 
+            {error && (
+              <div className="mb-6">
+                <Alert variant="error" title="Login failed" message={error} />
+              </div>
+            )}
+
             <div className="mt-8 space-y-4">
               <Button
                 className="w-full justify-center shadow-md py-3.5 text-base font-semibold"
                 size="md"
-                onClick={handleOpenMobileModal}
+                onClick={handleGoogleLogin}
+                disabled={loading}
               >
-                Login
+                {loading ? "Signing in…" : "Continue with Google"}
               </Button>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Step 1: Mobile Verification Popup */}
-      <MobileVerificationModal
-        isOpen={showMobileModal}
-        onClose={() => setShowMobileModal(false)}
-        onSuccess={handleMobileVerificationSuccess}
-        initialMobile={verifiedMobile}
-      />
-
-      {/* Step 2: Enter PIN Popup */}
-      <EnterPinModal
-        isOpen={showPinModal}
-        mobile={verifiedMobile}
-        onClose={handleClosePinModal}
-        onForgotPin={handleOpenForgotPin}
-        onChangeMobile={handleChangeMobile}
-      />
-
-      {/* Forgot PIN Modal */}
-      {showForgotPin && (
-        <ForgotPinModal
-          prefillMobile={verifiedMobile}
-          onClose={() => {
-            setShowForgotPin(false);
-            if (verifiedMobile) {
-              setShowPinModal(true);
-            }
-          }}
-        />
-      )}
     </>
   );
 }

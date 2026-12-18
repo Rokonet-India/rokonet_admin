@@ -33,8 +33,7 @@ type DoctorSortKey =
   | "connected_mr"
   | "status";
 
-const cellClass =
-  "px-4 py-3 text-center text-sm text-gray-700 dark:text-gray-300";
+const cellClass = "border-b border-slate-100 px-2 py-1.5 text-center text-[13px] whitespace-nowrap text-slate-700 dark:border-slate-700/60 dark:text-slate-300";
 
 function StatusBadge({
   isActive,
@@ -145,7 +144,7 @@ export default function DoctorCrud() {
     setError("");
 
     try {
-      const data = await fetchDoctorsList(adminId, session.accessToken);
+      const data = await fetchDoctorsList(adminId);
       setDoctors(data.data);
       setTotal(data.total ?? data.data.length);
     } catch (err) {
@@ -282,8 +281,7 @@ export default function DoctorCrud() {
 
     try {
       await updateActiveStatus(
-        { user_id: doctor.id, is_active: nextIsActive },
-        session.accessToken
+        { user_id: doctor.id, is_active: nextIsActive }
       );
 
       setDoctors((current) =>
@@ -320,8 +318,7 @@ export default function DoctorCrud() {
 
     try {
       await deleteDoctor(
-        { admin_id: adminId, user_id: doctor.id },
-        session.accessToken
+        { admin_id: adminId, user_id: doctor.id }
       );
       setDoctorToDelete(null);
       await loadDoctors();

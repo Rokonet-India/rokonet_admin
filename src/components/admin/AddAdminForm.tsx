@@ -115,7 +115,7 @@ export default function AddAdminForm() {
       onSubmit={handleSubmit}
       error={
         error ? (
-          <div className="px-4 pt-4 md:px-6">
+          <div className="pt-0">
             <Alert variant="error" title="Unable to create admin" message={error} />
           </div>
         ) : undefined

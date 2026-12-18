@@ -2,78 +2,47 @@ import React from "react";
 
 type BadgeVariant = "light" | "solid";
 type BadgeSize = "sm" | "md";
-type BadgeColor =
-  | "primary"
-  | "success"
-  | "error"
-  | "warning"
-  | "info"
-  | "light"
-  | "dark";
+type BadgeColor = "primary" | "success" | "error" | "warning" | "info" | "light" | "dark";
 
 interface BadgeProps {
-  variant?: BadgeVariant; // Light or solid variant
-  size?: BadgeSize; // Badge size
-  color?: BadgeColor; // Badge color
-  startIcon?: React.ReactNode; // Icon at the start
-  endIcon?: React.ReactNode; // Icon at the end
-  children: React.ReactNode; // Badge content
+  variant?: BadgeVariant;
+  size?: BadgeSize;
+  color?: BadgeColor;
+  startIcon?: React.ReactNode;
+  endIcon?: React.ReactNode;
+  children: React.ReactNode;
 }
 
-const Badge: React.FC<BadgeProps> = ({
-  variant = "light",
-  color = "primary",
-  size = "md",
-  startIcon,
-  endIcon,
-  children,
-}) => {
-  const baseStyles =
-    "inline-flex items-center px-2.5 py-0.5 justify-center gap-1 rounded-full font-medium";
-
-  // Define size styles
-  const sizeStyles = {
-    sm: "text-theme-xs", // Smaller padding and font size
-    md: "text-sm", // Default padding and font size
-  };
-
-  // Define color styles for variants
-  const variants = {
-    light: {
-      primary:
-        "bg-brand-50 text-brand-500 dark:bg-brand-500/15 dark:text-brand-400",
-      success:
-        "bg-success-50 text-success-600 dark:bg-success-500/15 dark:text-success-500",
-      error:
-        "bg-error-50 text-error-600 dark:bg-error-500/15 dark:text-error-500",
-      warning:
-        "bg-warning-50 text-warning-600 dark:bg-warning-500/15 dark:text-orange-400",
-      info: "bg-blue-light-50 text-blue-light-500 dark:bg-blue-light-500/15 dark:text-blue-light-500",
-      light: "bg-gray-100 text-gray-700 dark:bg-white/5 dark:text-white/80",
-      dark: "bg-gray-500 text-white dark:bg-white/5 dark:text-white",
-    },
-    solid: {
-      primary: "bg-brand-500 text-white dark:text-white",
-      success: "bg-success-500 text-white dark:text-white",
-      error: "bg-error-500 text-white dark:text-white",
-      warning: "bg-warning-500 text-white dark:text-white",
-      info: "bg-blue-light-500 text-white dark:text-white",
-      light: "bg-gray-400 dark:bg-white/5 text-white dark:text-white/80",
-      dark: "bg-gray-700 text-white dark:text-white",
-    },
-  };
-
-  // Get styles based on size and color variant
-  const sizeClass = sizeStyles[size];
-  const colorStyles = variants[variant][color];
-
-  return (
-    <span className={`${baseStyles} ${sizeClass} ${colorStyles}`}>
-      {startIcon && <span className="mr-1">{startIcon}</span>}
-      {children}
-      {endIcon && <span className="ml-1">{endIcon}</span>}
-    </span>
-  );
+// Algova pills: tinted fill + inset ring of the same hue.
+const LIGHT: Record<BadgeColor, string> = {
+  primary: "bg-violet-50 text-violet-700 ring-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:ring-violet-500/30",
+  success: "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-500/30",
+  error: "bg-rose-50 text-rose-700 ring-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-500/30",
+  warning: "bg-amber-50 text-amber-700 ring-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30",
+  info: "bg-sky-50 text-sky-700 ring-sky-200 dark:bg-sky-500/15 dark:text-sky-300 dark:ring-sky-500/30",
+  light: "bg-slate-100 text-slate-600 ring-slate-200 dark:bg-white/5 dark:text-slate-300 dark:ring-white/10",
+  dark: "bg-slate-600 text-white ring-slate-600",
 };
+const SOLID: Record<BadgeColor, string> = {
+  primary: "bg-violet-600 text-white ring-violet-600",
+  success: "bg-emerald-600 text-white ring-emerald-600",
+  error: "bg-rose-600 text-white ring-rose-600",
+  warning: "bg-amber-500 text-white ring-amber-500",
+  info: "bg-sky-500 text-white ring-sky-500",
+  light: "bg-slate-400 text-white ring-slate-400",
+  dark: "bg-slate-700 text-white ring-slate-700",
+};
+
+const Badge: React.FC<BadgeProps> = ({ variant = "light", color = "primary", size = "md", startIcon, endIcon, children }) => (
+  <span
+    className={`inline-flex items-center gap-1 rounded-full px-2 leading-5 font-medium whitespace-nowrap ring-1 ring-inset ${
+      size === "sm" ? "text-xs" : "text-[13px]"
+    } ${(variant === "solid" ? SOLID : LIGHT)[color]}`}
+  >
+    {startIcon}
+    {children}
+    {endIcon}
+  </span>
+);
 
 export default Badge;

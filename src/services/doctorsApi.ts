@@ -117,7 +117,6 @@ const MOCK_DOCTORS_FALLBACK: Doctor[] = [
 
 export async function fetchDoctorsList(
   adminId: number,
-  _accessToken?: string
 ): Promise<DoctorsListResponse> {
   try {
     const url = new URL(`${API_BASE_URL}${apiEndpoints.admin.doctorsList}`);
@@ -143,7 +142,6 @@ export async function fetchDoctorsList(
 
 export async function createDoctor(
   payload: CreateDoctorPayload,
-  _accessToken?: string
 ): Promise<CreateDoctorResponse> {
   const { response, data } = await authFetchJson<CreateDoctorResponse>(
     `${API_BASE_URL}${apiEndpoints.admin.doctorsCreate}`,
@@ -163,7 +161,6 @@ export async function createDoctor(
 export async function fetchDoctorView(
   adminId: number,
   userId: number,
-  _accessToken?: string
 ): Promise<DoctorViewResponse> {
   const url = new URL(`${API_BASE_URL}${apiEndpoints.admin.doctorsView}`);
   url.searchParams.set("admin_id", String(adminId));
@@ -183,7 +180,6 @@ export async function fetchDoctorView(
 
 export async function updateDoctor(
   payload: UpdateDoctorPayload,
-  _accessToken?: string
 ): Promise<UpdateDoctorResponse> {
   const { response, data } = await authFetchJson<UpdateDoctorResponse>(
     `${API_BASE_URL}${apiEndpoints.admin.doctorsUpdate}`,
@@ -212,7 +208,6 @@ export interface DeleteDoctorResponse {
 
 export async function deleteDoctor(
   payload: DeleteDoctorPayload,
-  _accessToken?: string
 ): Promise<DeleteDoctorResponse> {
   const url = new URL(`${API_BASE_URL}${apiEndpoints.admin.doctorsDelete}`);
   url.searchParams.set("admin_id", String(payload.admin_id));
@@ -243,7 +238,6 @@ export interface ToggleDoctorStatusResponse {
 
 export async function toggleDoctorStatus(
   payload: ToggleDoctorStatusPayload,
-  _accessToken?: string
 ): Promise<ToggleDoctorStatusResponse> {
   const { response, data } = await authFetchJson<ToggleDoctorStatusResponse>(
     `${API_BASE_URL}${apiEndpoints.admin.doctorsToggleStatus}`,

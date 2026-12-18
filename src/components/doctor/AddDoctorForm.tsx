@@ -90,8 +90,7 @@ export default function AddDoctorForm() {
           role: "doctor",
           is_active: Number(isActive),
           ...(profilePicture ? { profile_picture: profilePicture } : {}),
-        },
-        session.accessToken
+        }
       );
 
       router.push("/doctor");
@@ -121,7 +120,7 @@ export default function AddDoctorForm() {
       onSubmit={handleSubmit}
       error={
         error ? (
-          <div className="px-4 pt-4 md:px-6">
+          <div className="pt-0">
             <Alert variant="error" title="Unable to create doctor" message={error} />
           </div>
         ) : undefined

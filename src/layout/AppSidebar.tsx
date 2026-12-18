@@ -1,144 +1,61 @@
 "use client";
-import React, { useCallback } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import React from "react";
 import { useSidebar } from "../context/SidebarContext";
-import {
-  CalenderIcon,
-  DocsIcon,
-  GridIcon,
-  GroupIcon,
-  PaperPlaneIcon,
-  TaskIcon,
-  UserCircleIcon,
-  UserIcon,
-} from "../icons/index";
-
-type NavItem = {
-  name: string;
-  icon: React.ReactNode;
-  path: string;
-};
-
-const navItems: NavItem[] = [
-  {
-    icon: <GridIcon />,
-    name: "Home",
-    path: "/",
-  },
-  {
-    icon: <UserIcon />,
-    name: "Doctor",
-    path: "/doctor",
-  },
-  {
-    icon: <GroupIcon />,
-    name: "MR",
-    path: "/mr",
-  },
-  {
-    icon: <CalenderIcon />,
-    name: "Activities",
-    path: "/activities",
-  },
-  {
-    icon: <i className="fa-solid fa-coins text-lg" />,
-    name: "Coin Management",
-    path: "/coins",
-  },
-  {
-    icon: <PaperPlaneIcon />,
-    name: "Send Notification",
-    path: "/send-notification",
-  },
-  {
-    icon: <UserCircleIcon />,
-    name: "Admins",
-    path: "/admins",
-  },
-  {
-    icon: <TaskIcon />,
-    name: "Jobs",
-    path: "/jobs",
-  },
-  {
-    icon: <DocsIcon />,
-    name: "News",
-    path: "/news",
-  },
-];
+import { isActivePath, NAV } from "./nav";
 
 const AppSidebar: React.FC = () => {
-  const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
+  const { isExpanded, isMobileOpen, closeMobileSidebar } = useSidebar();
   const pathname = usePathname();
-  const isActive = useCallback(
-    (path: string) => {
-      if (path === "/") {
-        return pathname === "/";
-      }
-
-      return pathname === path || pathname.startsWith(`${path}/`);
-    },
-    [pathname]
-  );
+  const mini = !isExpanded && !isMobileOpen; // the mobile drawer always shows labels
+  const hideOnMini = mini ? "lg:hidden" : "";
 
   return (
-    <aside
-      className={`fixed mt-16 flex flex-col lg:mt-0 top-0 px-3 left-0 bg-white dark:bg-gray-900 dark:border-gray-800 text-gray-900 h-screen transition-all duration-300 ease-in-out z-50 border-r border-gray-200 
-        ${
-          isExpanded || isMobileOpen
-            ? "w-[220px]"
-            : isHovered
-            ? "w-[220px]"
-            : "w-[72px]"
-        }
-        ${isMobileOpen ? "translate-x-0" : "-translate-x-full"}
-        lg:translate-x-0`}
-      onMouseEnter={() => !isExpanded && setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      <div
-        className={`py-6 flex  ${
-          !isExpanded && !isHovered ? "lg:justify-center" : "justify-start"
-        }`}
+    <>
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-60 flex-col border-r border-slate-200 bg-surface text-slate-600 lg:flex dark:text-slate-300 ${
+          isMobileOpen ? "flex" : "hidden"
+        } ${mini ? "lg:w-16" : ""}`}
       >
-        <Link
-          href="/"
-          className="text-lg font-bold text-gray-900 dark:text-white"
-        >
-          {isExpanded || isHovered || isMobileOpen ? "RoKonet" : "R"}
-        </Link>
-      </div>
-      <div className="flex flex-col overflow-y-auto duration-300 ease-linear no-scrollbar">
-        <nav className="mb-6">
-          <ul className="flex flex-col gap-4">
-            {navItems.map((nav) => (
-              <li key={nav.name}>
+        <div className={`mb-3 flex h-14 shrink-0 items-center gap-2 border-b border-slate-200 ${mini ? "px-3 lg:justify-center lg:px-0" : "px-4"}`}>
+          <Link href="/" className="flex items-center gap-2" onClick={closeMobileSidebar}>
+            <Image src="/images/logo/rokonet-icon.png" alt="RoKonet" width={32} height={32} className="size-8 shrink-0 rounded-full" />
+            <span className={`text-base font-semibold text-slate-900 dark:text-white ${hideOnMini}`}>RoKonet</span>
+          </Link>
+          <span className={`rounded-full bg-violet-100 px-1.5 text-[10px] font-semibold text-violet-700 dark:bg-violet-500/20 dark:text-violet-300 ${hideOnMini}`}>ADMIN</span>
+          <button className="ml-auto lg:hidden" onClick={closeMobileSidebar} aria-label="Close menu">
+            <i className="fa-solid fa-xmark text-lg" />
+          </button>
+        </div>
+        <nav className={`no-scrollbar flex-1 space-y-3 overflow-y-auto pb-3 ${mini ? "px-3 lg:px-2" : "px-3"}`}>
+          {NAV.map(([group, items]) => (
+            <div key={group} className="space-y-0.5">
+              <div className={`px-3 pb-1 text-[10px] font-semibold tracking-wider text-slate-400 uppercase ${hideOnMini}`}>{group}</div>
+              {items.map(({ path, label, icon }) => (
                 <Link
-                  href={nav.path}
-                  className={`menu-item group ${
-                    isActive(nav.path) ? "menu-item-active" : "menu-item-inactive"
+                  key={path}
+                  href={path}
+                  onClick={closeMobileSidebar}
+                  title={mini ? label : undefined}
+                  aria-current={isActivePath(pathname, path) ? "page" : undefined}
+                  className={`flex items-center gap-3 rounded-full px-3 py-2 text-sm ${mini ? "lg:justify-center lg:px-0" : ""} ${
+                    isActivePath(pathname, path)
+                      ? "bg-violet-600 text-white"
+                      : "hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-white/5 dark:hover:text-white"
                   }`}
                 >
-                  <span
-                    className={`${
-                      isActive(nav.path)
-                        ? "menu-item-icon-active"
-                        : "menu-item-icon-inactive"
-                    }`}
-                  >
-                    {nav.icon}
-                  </span>
-                  {(isExpanded || isHovered || isMobileOpen) && (
-                    <span className="menu-item-text">{nav.name}</span>
-                  )}
+                  <i className={`${icon} w-[18px] shrink-0 text-center text-[15px]`} aria-hidden="true" />
+                  <span className={hideOnMini}>{label}</span>
                 </Link>
-              </li>
-            ))}
-          </ul>
+              ))}
+            </div>
+          ))}
         </nav>
-      </div>
-    </aside>
+      </aside>
+      {isMobileOpen && <div className="fixed inset-0 z-40 bg-slate-950/40 lg:hidden" onClick={closeMobileSidebar} />}
+    </>
   );
 };
 

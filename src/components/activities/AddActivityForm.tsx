@@ -151,8 +151,7 @@ export default function AddActivityForm() {
           image_url: imageUrl,
           city: city.trim(),
           is_active: 1,
-        },
-        session?.accessToken
+        }
       );
 
       router.push("/activities");
@@ -185,7 +184,7 @@ export default function AddActivityForm() {
       onSubmit={handleSubmit}
       error={
         error ? (
-          <div className="px-4 pt-4 md:px-6">
+          <div className="pt-0">
             <Alert variant="error" title="Unable to create activity" message={error} />
           </div>
         ) : undefined

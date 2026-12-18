@@ -41,7 +41,7 @@ export default function ActivityView({ activityId }: ActivityViewProps) {
     setError("");
 
     try {
-      const data = await fetchActivityView(adminId, activityId, session?.accessToken);
+      const data = await fetchActivityView(adminId, activityId);
       setActivity(data);
     } catch (err) {
       setError(
@@ -75,8 +75,7 @@ export default function ActivityView({ activityId }: ActivityViewProps) {
 
     try {
       await updateActiveStatus(
-        { user_id: activity.id, is_active: nextIsActive },
-        session?.accessToken
+        { user_id: activity.id, is_active: nextIsActive }
       );
       setActivity((current) =>
         current ? { ...current, is_active: nextIsActive } : current
@@ -105,8 +104,7 @@ export default function ActivityView({ activityId }: ActivityViewProps) {
 
     try {
       await deleteActivity(
-        { admin_id: adminId, promo_activity_id: activity.id, activity_id: activity.id, user_id: activity.id },
-        session?.accessToken
+        { admin_id: adminId, promo_activity_id: activity.id, activity_id: activity.id, user_id: activity.id }
       );
       setShowDeleteDialog(false);
       router.push("/activities");
@@ -143,7 +141,7 @@ export default function ActivityView({ activityId }: ActivityViewProps) {
         isLoading={isLoading}
         error={
           error ? (
-            <div className="px-4 pt-4 md:px-6">
+            <div className="pt-0">
               <Alert variant="error" title="Error" message={error} />
             </div>
           ) : undefined
@@ -164,7 +162,7 @@ export default function ActivityView({ activityId }: ActivityViewProps) {
       >
         {activity ? (
           <>
-            <div className="border-b border-gray-200 px-4 py-5 dark:border-gray-800 md:px-6">
+            <div className="border-b border-slate-100 py-3 dark:border-gray-800">
               <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
                 <UserAvatar
                   name={activity.title || activity.name}

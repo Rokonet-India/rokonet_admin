@@ -57,8 +57,7 @@ export default function AddMRForm() {
           email: email.trim(),
           company_name: company.trim() || undefined,
           company: company.trim() || undefined,
-        },
-        session.accessToken
+        }
       );
 
       router.push("/mr");
@@ -86,7 +85,7 @@ export default function AddMRForm() {
       onSubmit={handleSubmit}
       error={
         error ? (
-          <div className="px-4 pt-4 md:px-6">
+          <div className="pt-0">
             <Alert variant="error" title="Unable to create MR" message={error} />
           </div>
         ) : undefined

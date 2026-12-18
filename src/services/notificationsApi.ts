@@ -90,7 +90,6 @@ function saveLocalNotificationsStore(items: NotificationItem[]) {
 
 export async function fetchNotificationsList(
   adminId: number,
-  accessToken?: string
 ): Promise<NotificationsListResponse> {
   try {
     const url = new URL(`${API_BASE_URL}${apiEndpoints.admin.notificationsList}`);
@@ -118,7 +117,6 @@ export async function fetchNotificationsList(
 
 export async function sendNotification(
   payload: SendNotificationPayload,
-  accessToken?: string
 ): Promise<SendNotificationResponse> {
   const session = getAuthSession();
   const adminId = payload.admin_id || session?.userId || 25;
