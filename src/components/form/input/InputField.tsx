@@ -80,8 +80,6 @@ const Input: FC<InputProps> = ({
         step={step}
         disabled={disabled}
         inputMode={isPhoneInput ? "numeric" : undefined}
-        maxLength={isPhoneInput ? 10 : undefined}
-        pattern={isPhoneInput ? "[6-9][0-9]{9}" : undefined}
         className={inputClasses}
       />
 
