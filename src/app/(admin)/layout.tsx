@@ -17,7 +17,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <AppSidebar />
           <div className={`min-w-0 ${isExpanded ? "lg:pl-60" : "lg:pl-16"}`}>
             <AppHeader />
-            <main className="p-2 sm:p-3">{children}</main>
+            <main className="mx-auto max-w-[1600px] p-2 sm:p-3 lg:p-4">{children}</main>
           </div>
         </div>
       </CrudDataProvider>

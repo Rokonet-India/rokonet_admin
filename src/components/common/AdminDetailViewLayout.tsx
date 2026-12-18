@@ -45,7 +45,7 @@ export function AdminDetailSection({
         {iconClass && <i className={`${iconClass} text-[11px]`} />}
         {title}
       </h2>
-      <dl className="grid gap-x-3 gap-y-2 sm:grid-cols-2 lg:grid-cols-4">{children}</dl>
+      <dl className="grid grid-cols-2 gap-x-3 gap-y-2.5 lg:grid-cols-4">{children}</dl>
     </div>
   );
 }
@@ -120,6 +120,7 @@ export default function AdminDetailViewLayout({
         </span>
       }
       crumbs={[[listLabel, listHref]]}
+      crumbLabel={entityName}
       backHref={listHref}
       actions={
         <>

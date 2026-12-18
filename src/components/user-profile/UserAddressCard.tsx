@@ -26,46 +26,46 @@ export default function UserAddressCard({
   isLoading,
 }: UserAddressCardProps) {
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-white/[0.03] lg:p-6">
-      <div className="mb-6">
-        <h4 className="text-lg font-semibold text-gray-800 dark:text-white/90">
+    <div className="border-t border-slate-100 pt-3 dark:border-slate-700">
+      <div className="mb-2">
+        <h4 className="section-title">
           Address & Location
         </h4>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 w-full">
+      <div className="grid w-full grid-cols-2 gap-x-3 gap-y-2.5 *:flex *:min-w-0 *:flex-col-reverse lg:grid-cols-4">
         <div>
-          <p className="text-base font-semibold text-gray-900 dark:text-white/90">
+          <p className="text-[13px] font-medium break-words text-slate-900 dark:text-white">
             {displayValue(user?.city, isLoading)}
           </p>
-          <p className="mt-1 text-xs font-medium text-gray-500 dark:text-gray-400">
+          <p className="text-xs text-slate-500">
             City
           </p>
         </div>
 
         <div>
-          <p className="text-base font-semibold text-gray-900 dark:text-white/90">
+          <p className="text-[13px] font-medium break-words text-slate-900 dark:text-white">
             {displayValue(user?.headquarters, isLoading)}
           </p>
-          <p className="mt-1 text-xs font-medium text-gray-500 dark:text-gray-400">
+          <p className="text-xs text-slate-500">
             Headquarters
           </p>
         </div>
 
         <div>
-          <p className="text-base font-semibold text-gray-900 dark:text-white/90">
+          <p className="text-[13px] font-medium break-words text-slate-900 dark:text-white">
             {displayValue(user?.clinic_name, isLoading)}
           </p>
-          <p className="mt-1 text-xs font-medium text-gray-500 dark:text-gray-400">
+          <p className="text-xs text-slate-500">
             Clinic Name
           </p>
         </div>
 
         <div>
-          <p className="text-base font-semibold text-gray-900 dark:text-white/90">
+          <p className="text-[13px] font-medium break-words text-slate-900 dark:text-white">
             {displayValue(user?.clinic_address, isLoading)}
           </p>
-          <p className="mt-1 text-xs font-medium text-gray-500 dark:text-gray-400">
+          <p className="text-xs text-slate-500">
             Clinic Address
           </p>
         </div>

@@ -1,15 +1,15 @@
 "use client";
 
-import {
-  getAdminProfileImageUrl,
-  getInitials,
-} from "@/services/adminProfileApi";
+import { getInitials } from "@/lib/initials";
+import { getAdminProfileImageUrl } from "@/services/adminProfileApi";
 import Image from "next/image";
-import React from "react";
+import React, { useState } from "react";
 
 interface UserAvatarProps {
   name: string;
   profilePicture?: string | null;
+  /** Already-resolved image URL (skips profilePicture resolution). */
+  src?: string | null;
   size?: number;
   className?: string;
 }
@@ -17,21 +17,25 @@ interface UserAvatarProps {
 export default function UserAvatar({
   name,
   profilePicture,
+  src,
   size = 44,
   className = "",
 }: UserAvatarProps) {
-  const imageUrl = getAdminProfileImageUrl(profilePicture);
+  const imageUrl = src !== undefined ? src : getAdminProfileImageUrl(profilePicture);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const textSize =
-    size >= 80 ? "text-xl" : size >= 44 ? "text-sm" : "text-xs";
+    size >= 80 ? "text-xl" : size >= 44 ? "text-sm" : "text-[11px]";
 
-  if (imageUrl) {
+  if (imageUrl && failedUrl !== imageUrl) {
     return (
       <Image
         width={size}
         height={size}
         src={imageUrl}
-        alt={name}
-        className={`rounded-full object-cover ${className}`}
+        alt=""
+        unoptimized
+        onError={() => setFailedUrl(imageUrl)}
+        className={`shrink-0 rounded-full bg-slate-100 object-cover dark:bg-white/5 ${className}`}
         style={{ width: size, height: size }}
       />
     );
@@ -39,9 +43,9 @@ export default function UserAvatar({
 
   return (
     <div
-      className={`flex items-center justify-center rounded-full bg-brand-100 font-semibold text-brand-600 dark:bg-brand-500/15 dark:text-brand-400 ${textSize} ${className}`}
+      className={`flex shrink-0 items-center justify-center rounded-full bg-violet-100 font-semibold text-violet-700 dark:bg-violet-500/15 dark:text-violet-300 ${textSize} ${className}`}
       style={{ width: size, height: size }}
-      aria-label={name}
+      aria-hidden="true"
     >
       {getInitials(name)}
     </div>

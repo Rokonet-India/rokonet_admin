@@ -23,7 +23,7 @@ import {
   getActivityImageUrl,
 } from "@/services/activitiesApi";
 import { updateActiveStatus } from "@/services/commonApi";
-import Image from "next/image";
+import UserAvatar from "@/components/common/UserAvatar";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 
 type ActivitySortKey =
@@ -307,7 +307,7 @@ export default function ActivitiesCrud() {
         <AdminListTable
           columns={[
             { key: "sr_no", label: "Sr. No", align: "center" },
-            { key: "title", label: "Title", sortable: true, align: "center" },
+            { key: "title", label: "Title", sortable: true, align: "start" },
             { key: "city", label: "City", sortable: true, align: "center" },
             {
               key: "created_by",
@@ -352,22 +352,9 @@ export default function ActivitiesCrud() {
                   {serialNumber}
                 </TableCell>
                 <TableCell className={centeredCellClass}>
-                  <div className="flex min-w-0 items-center justify-center gap-2">
-                    {imageUrl ? (
-                      <Image
-                        src={imageUrl}
-                        alt={displayTitle}
-                        width={32}
-                        height={32}
-                        className="h-8 w-8 shrink-0 rounded-full object-cover"
-                        unoptimized
-                      />
-                    ) : (
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-medium text-brand-600 dark:bg-brand-500/20 dark:text-brand-400">
-                        {displayTitle.charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                    <span className="truncate font-medium" title={displayTitle}>
+                  <div className="flex min-w-0 max-w-64 items-center gap-2.5">
+                    <UserAvatar name={displayTitle} src={imageUrl} size={32} />
+                    <span className="truncate font-medium text-slate-900 dark:text-white" title={displayTitle}>
                       {displayTitle}
                     </span>
                   </div>

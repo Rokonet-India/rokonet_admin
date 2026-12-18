@@ -24,7 +24,7 @@ import {
   normalizeAdminIsActive,
 } from "@/services/adminsApi";
 import { updateActiveStatus } from "@/services/commonApi";
-import Image from "next/image";
+import UserAvatar from "@/components/common/UserAvatar";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 
 type AdminSortKey = "name" | "mobile" | "email" | "role" | "status";
@@ -275,7 +275,7 @@ export default function AdminCrud() {
         <AdminListTable
           columns={[
             { key: "sr_no", label: "Sr. No", align: "center" },
-            { key: "name", label: "Name", sortable: true, align: "center" },
+            { key: "name", label: "Name", sortable: true, align: "start" },
             { key: "mobile", label: "Mobile", sortable: true, align: "center" },
             { key: "email", label: "Email", sortable: true, align: "center" },
             { key: "role", label: "Role", sortable: true, align: "center" },
@@ -310,22 +310,9 @@ export default function AdminCrud() {
                   {serialNumber}
                 </TableCell>
                 <TableCell className={centeredCellClass}>
-                  <div className="flex min-w-0 items-center justify-center gap-2">
-                    {imageUrl ? (
-                      <Image
-                        src={imageUrl}
-                        alt={admin.name}
-                        width={32}
-                        height={32}
-                        className="h-8 w-8 shrink-0 rounded-full object-cover"
-                        unoptimized
-                      />
-                    ) : (
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-400">
-                        {admin.name.charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                    <span className="truncate font-medium" title={admin.name}>
+                  <div className="flex min-w-0 max-w-64 items-center gap-2.5">
+                    <UserAvatar name={admin.name} src={imageUrl} size={32} />
+                    <span className="truncate font-medium text-slate-900 dark:text-white" title={admin.name}>
                       {admin.name}
                     </span>
                   </div>

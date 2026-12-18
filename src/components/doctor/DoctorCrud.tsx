@@ -21,7 +21,7 @@ import {
   getDoctorImageUrl,
 } from "@/services/doctorsApi";
 import { updateActiveStatus } from "@/services/commonApi";
-import Image from "next/image";
+import UserAvatar from "@/components/common/UserAvatar";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 
 type DoctorSortKey =
@@ -404,7 +404,7 @@ export default function DoctorCrud() {
         <AdminListTable
           columns={[
             { key: "sr_no", label: "Sr. No", align: "center" },
-            { key: "name", label: "Name", sortable: true, align: "center" },
+            { key: "name", label: "Name", sortable: true, align: "start" },
             { key: "hospital", label: "Hospital", sortable: true, align: "center" },
             {
               key: "designation",
@@ -445,22 +445,9 @@ export default function DoctorCrud() {
               <TableRow key={doctor.id}>
                 <TableCell className={cellClass}>{serialNumber}</TableCell>
                 <TableCell className={cellClass}>
-                  <div className="flex min-w-0 items-center justify-center gap-2">
-                    {imageUrl ? (
-                      <Image
-                        src={imageUrl}
-                        alt={doctor.name}
-                        width={32}
-                        height={32}
-                        className="h-8 w-8 shrink-0 rounded-full object-cover"
-                        unoptimized
-                      />
-                    ) : (
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-400">
-                        {doctor.name.charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                    <span className="truncate font-medium" title={doctor.name}>
+                  <div className="flex min-w-0 max-w-64 items-center gap-2.5">
+                    <UserAvatar name={doctor.name} src={imageUrl} size={32} />
+                    <span className="truncate font-medium text-slate-900 dark:text-white" title={doctor.name}>
                       {doctor.name}
                     </span>
                   </div>

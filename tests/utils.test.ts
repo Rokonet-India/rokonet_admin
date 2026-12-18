@@ -11,3 +11,12 @@ test('phone validation', () => {
   assert.ok(isValidPhone(' 9876543210 '));
   assert.ok(!isValidPhone('987654321'));
 });
+
+test('avatar initials skip number-only words', async () => {
+  const { getInitials } = await import('../src/lib/initials.ts');
+  assert.equal(getInitials('MR Test 01'), 'MT');
+  assert.equal(getInitials('Amit Shah'), 'AS');
+  assert.equal(getInitials('  anita  '), 'A');
+  assert.equal(getInitials('123'), '1');
+  assert.equal(getInitials(''), '?');
+});

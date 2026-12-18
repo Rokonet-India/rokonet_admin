@@ -29,32 +29,34 @@ export default function UserMetaCard({
   onEdit,
 }: UserMetaCardProps) {
   return (
-    <div className="rounded-2xl border border-gray-200 p-5 dark:border-gray-800 lg:p-6">
-      <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
-        <div className="flex flex-col items-center gap-6 xl:flex-row min-w-0">
-          <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border border-gray-200 dark:border-gray-800 shrink-0">
+    <div className="pb-1">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="shrink-0">
             {isLoading ? (
-              <span className="h-20 w-20 animate-pulse rounded-full bg-gray-200 dark:bg-gray-700" />
+              <span className="block size-14 rounded-full bg-slate-100 dark:bg-white/5" />
             ) : (
               <UserAvatar
                 name={user?.name || "User"}
                 profilePicture={user?.profile_picture}
-                size={80}
+                size={56}
               />
             )}
           </div>
-          <div className="order-3 xl:order-2">
-            <h4 className="mb-2 text-center text-lg font-semibold text-gray-800 dark:text-white/90 xl:text-left">
+          <div className="min-w-0">
+            <h4 className="truncate text-base font-semibold text-slate-900 dark:text-white">
               {displayValue(user?.name, isLoading)}
             </h4>
-            <div className="flex flex-col items-center gap-1 text-center xl:flex-row xl:gap-3 xl:text-left">
-              <p className="text-sm capitalize text-gray-500 dark:text-gray-400">
+            <div className="flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
+              <p className="capitalize">
                 {displayValue(user?.designation || user?.role, isLoading)}
               </p>
-              <div className="hidden h-3.5 w-px bg-gray-300 dark:bg-gray-700 xl:block"></div>
-              <p className="text-sm text-gray-500 dark:text-gray-400">
-                {displayValue(user?.city, isLoading)}
-              </p>
+              {user?.city && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <p>{user.city}</p>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -62,12 +64,12 @@ export default function UserMetaCard({
           <button
             onClick={onEdit}
             disabled={isLoading || !user}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-warning-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs transition-colors hover:bg-warning-600 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap shrink-0 sm:w-auto"
+            className="btn-outline-warning"
           >
             <svg
               className="fill-current shrink-0"
-              width="16"
-              height="16"
+              width="12"
+              height="12"
               viewBox="0 0 18 18"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
@@ -84,14 +86,14 @@ export default function UserMetaCard({
         ) : (
           <Link
             href="/profile/edit"
-            className={`flex w-full items-center justify-center gap-2 rounded-lg bg-warning-500 px-4 py-2.5 text-sm font-medium text-white shadow-theme-xs transition-colors hover:bg-warning-600 whitespace-nowrap shrink-0 sm:w-auto ${
+            className={`btn-outline-warning ${
               isLoading || !user ? "pointer-events-none opacity-50" : ""
             }`}
           >
             <svg
               className="fill-current shrink-0"
-              width="16"
-              height="16"
+              width="12"
+              height="12"
               viewBox="0 0 18 18"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"

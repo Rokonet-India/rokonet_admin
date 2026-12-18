@@ -177,18 +177,18 @@ export default function DoctorView({ doctorId }: DoctorViewProps) {
         {doctor ? (
           <>
             <div className="border-b border-slate-100 py-3 dark:border-gray-800">
-              <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
+              <div className="flex items-center gap-3">
                 <UserAvatar
                   name={doctor.name}
                   profilePicture={doctor.profile_picture}
-                  size={72}
+                  size={56}
                 />
-                <div className="text-center sm:text-left">
+                <div className="min-w-0">
                   <p className="text-lg font-semibold text-gray-800 dark:text-white/90">
                     {formatDisplayName(doctor.name)}
                   </p>
                   <p className="text-sm text-gray-500 dark:text-gray-400">
-                    {doctor.designation || "-"}
+                    {doctor.designation || "Doctor"}
                   </p>
                 </div>
               </div>

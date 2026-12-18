@@ -26,7 +26,7 @@ import {
   getMRImageUrl,
 } from "@/services/mrsApi";
 import { updateActiveStatus } from "@/services/commonApi";
-import Image from "next/image";
+import UserAvatar from "@/components/common/UserAvatar";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 
 type MRSortKey =
@@ -371,7 +371,7 @@ export default function MRCrud() {
         <AdminListTable
           columns={[
             { key: "sr_no", label: "Sr. No", align: "center" },
-            { key: "name", label: "Name", sortable: true, align: "center" },
+            { key: "name", label: "Name", sortable: true, align: "start" },
             { key: "company", label: "Company", sortable: true, align: "center" },
             {
               key: "designation",
@@ -422,22 +422,9 @@ export default function MRCrud() {
                   {serialNumber}
                 </TableCell>
                 <TableCell className={centeredCellClass}>
-                  <div className="flex min-w-0 items-center justify-center gap-2">
-                    {imageUrl ? (
-                      <Image
-                        src={imageUrl}
-                        alt={mr.name}
-                        width={32}
-                        height={32}
-                        className="h-8 w-8 shrink-0 rounded-full object-cover"
-                        unoptimized
-                      />
-                    ) : (
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-medium text-gray-500 dark:bg-gray-800 dark:text-gray-400">
-                        {mr.name.charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                    <span className="truncate font-medium" title={mr.name}>
+                  <div className="flex min-w-0 max-w-64 items-center gap-2.5">
+                    <UserAvatar name={mr.name} src={imageUrl} size={32} />
+                    <span className="truncate font-medium text-slate-900 dark:text-white" title={mr.name}>
                       {mr.name}
                     </span>
                   </div>

@@ -173,18 +173,18 @@ export default function MRView({ mrId }: MRViewProps) {
         {mr ? (
           <>
             <div className="border-b border-slate-100 py-3 dark:border-gray-800">
-              <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
+              <div className="flex items-center gap-3">
                 <UserAvatar
                   name={mr.name}
                   profilePicture={mr.profile_picture}
-                  size={72}
+                  size={56}
                 />
-                <div className="text-center sm:text-left">
+                <div className="min-w-0">
                   <p className="text-lg font-semibold text-gray-800 dark:text-white/90">
                     {formatDisplayName(mr.name)}
                   </p>
                   <p className="text-sm text-gray-500 dark:text-gray-400">
-                    {mr.designation || "-"}
+                    {mr.designation || "Medical Representative"}
                   </p>
                 </div>
               </div>

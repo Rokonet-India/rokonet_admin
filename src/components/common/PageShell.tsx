@@ -18,6 +18,7 @@ const STAT_TONE = { dark: "text-slate-900 dark:text-white", green: "text-emerald
  */
 export default function PageShell({
   title,
+  crumbLabel,
   crumbs = [],
   root = false,
   icon,
@@ -30,6 +31,8 @@ export default function PageShell({
   children,
 }: {
   title: React.ReactNode;
+  /** Plain breadcrumb text when title carries extras (badges). */
+  crumbLabel?: React.ReactNode;
   crumbs?: Crumb[];
   root?: boolean;
   icon?: string;
@@ -66,7 +69,7 @@ export default function PageShell({
               </span>
             ))}
             {chevron}
-            <span className="min-w-0 truncate font-semibold text-slate-900 dark:text-white" aria-current="page">{title}</span>
+            <span className="min-w-0 truncate font-semibold text-slate-900 dark:text-white" aria-current="page">{crumbLabel ?? title}</span>
           </>
         )}
       </nav>
@@ -124,7 +127,11 @@ export default function PageShell({
                 ))}
               </div>
             )}
-            <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">{filters}</div>
+            {filters && (
+              <div className="grid w-full grid-cols-2 gap-1.5 *:w-full *:min-w-0 *:last:col-span-2 sm:ml-auto sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:justify-end sm:*:w-auto">
+                {filters}
+              </div>
+            )}
           </div>
         )}
 
@@ -140,7 +147,7 @@ export function SearchBox({ value, onChange, placeholder = "Search…" }: { valu
     <label className="relative block">
       <i className="fa-solid fa-magnifying-glass pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[11px] text-slate-400" />
       <input
-        className="pill-input w-44 cursor-text pl-8"
+        className="pill-input w-full cursor-text pl-8 sm:w-44"
         placeholder={placeholder}
         aria-label={placeholder}
         value={value}

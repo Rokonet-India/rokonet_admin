@@ -472,7 +472,7 @@ export default function CoinManagement() {
       title="Coin Management"
       backHref="/"
       actions={
-        <div className="inline-flex flex-wrap rounded-full border border-slate-200 p-0.5" role="tablist" aria-label="Coin sections">
+        <div className="no-scrollbar flex max-w-full overflow-x-auto rounded-full border border-slate-200 p-0.5" role="tablist" aria-label="Coin sections">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.key;
             return (

@@ -171,13 +171,13 @@ export default function AdminView({ adminId }: AdminViewProps) {
         {admin ? (
           <>
             <div className="border-b border-slate-100 py-3 dark:border-gray-800">
-              <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
+              <div className="flex items-center gap-3">
                 <UserAvatar
                   name={admin.name}
                   profilePicture={admin.image}
-                  size={72}
+                  size={56}
                 />
-                <div className="text-center sm:text-left">
+                <div className="min-w-0">
                   <p className="text-lg font-semibold text-gray-800 dark:text-white/90">
                     {formatDisplayName(admin.name)}
                   </p>

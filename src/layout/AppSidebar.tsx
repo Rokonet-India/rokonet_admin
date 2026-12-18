@@ -21,12 +21,12 @@ const AppSidebar: React.FC = () => {
       >
         <div className={`mb-3 flex h-14 shrink-0 items-center gap-2 border-b border-slate-200 ${mini ? "px-3 lg:justify-center lg:px-0" : "px-4"}`}>
           <Link href="/" className="flex items-center gap-2" onClick={closeMobileSidebar}>
-            <Image src="/images/logo/rokonet-icon.png" alt="RoKonet" width={32} height={32} className="size-8 shrink-0 rounded-full" />
+            <Image src="/images/logo/rokonet-icon.png" alt="RoKonet" width={32} height={32} className="size-8 shrink-0 rounded-full" priority />
             <span className={`text-base font-semibold text-slate-900 dark:text-white ${hideOnMini}`}>RoKonet</span>
           </Link>
           <span className={`rounded-full bg-violet-100 px-1.5 text-[10px] font-semibold text-violet-700 dark:bg-violet-500/20 dark:text-violet-300 ${hideOnMini}`}>ADMIN</span>
-          <button className="ml-auto lg:hidden" onClick={closeMobileSidebar} aria-label="Close menu">
-            <i className="fa-solid fa-xmark text-lg" />
+          <button className="icon-btn ml-auto lg:hidden" onClick={closeMobileSidebar} aria-label="Close menu">
+            <i className="fa-solid fa-xmark" />
           </button>
         </div>
         <nav className={`no-scrollbar flex-1 space-y-3 overflow-y-auto pb-3 ${mini ? "px-3 lg:px-2" : "px-3"}`}>
@@ -40,9 +40,9 @@ const AppSidebar: React.FC = () => {
                   onClick={closeMobileSidebar}
                   title={mini ? label : undefined}
                   aria-current={isActivePath(pathname, path) ? "page" : undefined}
-                  className={`flex items-center gap-3 rounded-full px-3 py-2 text-sm ${mini ? "lg:justify-center lg:px-0" : ""} ${
+                  className={`flex items-center gap-3 rounded-full px-3 py-2 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-violet-300 ${mini ? "lg:justify-center lg:px-0" : ""} ${
                     isActivePath(pathname, path)
-                      ? "bg-violet-600 text-white"
+                      ? "bg-violet-50 font-medium text-violet-700 dark:bg-violet-500/15 dark:text-violet-300"
                       : "hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-white/5 dark:hover:text-white"
                   }`}
                 >
@@ -54,7 +54,7 @@ const AppSidebar: React.FC = () => {
           ))}
         </nav>
       </aside>
-      {isMobileOpen && <div className="fixed inset-0 z-40 bg-slate-950/40 lg:hidden" onClick={closeMobileSidebar} />}
+      {isMobileOpen && <div className="fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-[1px] lg:hidden" onClick={closeMobileSidebar} />}
     </>
   );
 };

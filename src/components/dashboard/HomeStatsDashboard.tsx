@@ -147,9 +147,9 @@ export default function HomeStatsDashboard() {
               { key: "module", label: "Module", align: "start" },
               "Total",
               "Active",
-              "Inactive",
+              { key: "inactive", label: "Inactive", className: "hidden sm:table-cell" },
               "Active rate",
-              "Share",
+              { key: "share", label: "Share", className: "hidden md:table-cell" },
               "Actions",
             ]}
             colSpan={7}
@@ -172,11 +172,11 @@ export default function HomeStatsDashboard() {
                   </td>
                   <td className={`${centeredCellClass} font-semibold tabular-nums`}>{fmt(stat.total)}</td>
                   <td className={`${centeredCellClass} tabular-nums`}>{fmt(stat.active)}</td>
-                  <td className={`${centeredCellClass} tabular-nums`}>{fmt(stat.inactive)}</td>
+                  <td className={`${centeredCellClass} hidden tabular-nums sm:table-cell`}>{fmt(stat.inactive)}</td>
                   <td className={centeredCellClass}>
                     <Badge size="sm" color={rate >= 75 ? "success" : rate >= 40 ? "warning" : "error"}>{rate}%</Badge>
                   </td>
-                  <td className={centeredCellClass}>
+                  <td className={`${centeredCellClass} hidden md:table-cell`}>
                     <div className="flex justify-center"><ShareBar stat={stat} max={max} /></div>
                   </td>
                   <td className={centeredCellClass}>
