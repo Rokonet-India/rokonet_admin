@@ -35,7 +35,7 @@ export default function ActivityView({ activityId }: ActivityViewProps) {
 
   const loadActivity = useCallback(async () => {
     const session = getAuthSession();
-    const adminId = session?.userId || 25;
+    const adminId = session?.userId ?? 0;
 
     setIsLoading(true);
     setError("");
@@ -97,7 +97,7 @@ export default function ActivityView({ activityId }: ActivityViewProps) {
     }
 
     const session = getAuthSession();
-    const adminId = session?.userId || 25;
+    const adminId = session?.userId ?? 0;
 
     setIsDeleting(true);
     setError("");

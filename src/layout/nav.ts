@@ -13,7 +13,6 @@ export const NAV: [group: string, items: NavItem[]][] = [
     { path: "/jobs", label: "Jobs", icon: "fa-solid fa-briefcase" },
     { path: "/news", label: "News", icon: "fa-solid fa-newspaper" },
   ]],
-  ["Rewards", [{ path: "/coins", label: "Coin Management", icon: "fa-solid fa-coins" }]],
   ["Communication", [{ path: "/send-notification", label: "Send Notification", icon: "fa-solid fa-bell" }]],
 ];
 

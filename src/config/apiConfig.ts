@@ -60,11 +60,5 @@ export const apiEndpoints = {
     jobsList: "/admin/jobs_list",
     sessionLogoutDevice: "/admin/session_logout_device",
     dbTableStats: "/admin/db_table_stats",
-    coinsConfig: "/1.1.1/uat/admin/coins/config",
-    coinsConfigJoining: "/1.1.1/uat/admin/coins/config/joining",
-    coinsConfigReferral: "/1.1.1/uat/admin/coins/config/referral",
-    coinsConfigMrFeatures: "/1.1.1/uat/admin/coins/config/mr/features",
-    coinsConfigDoctorFeatures: "/1.1.1/uat/admin/coins/config/doctor/features",
-    coinsPackages: "/1.1.1/uat/admin/coins/packages",
   },
 } as const;

@@ -314,15 +314,19 @@ export default function SendNotificationForm() {
 
   const loadInitialData = useCallback(async () => {
     const session = getAuthSession();
-    const adminId = session?.userId || 25;
+    const adminId = session?.userId ?? 0;
 
     setIsLoadingHistory(true);
     try {
+      const fail = <T,>(empty: T) => (err: unknown) => {
+        setError(err instanceof Error ? err.message : "Failed to load data.");
+        return empty;
+      };
       const [mrsRes, drsRes, statesRes, historyRes] = await Promise.all([
-        fetchMRsList(adminId).catch(() => ({ data: [] })),
-        fetchDoctorsList(adminId).catch(() => ({ data: [] })),
-        fetchStatesList().catch(() => ({ states: [] })),
-        fetchNotificationsList(adminId).catch(() => ({ data: [] })),
+        fetchMRsList(adminId).catch(fail({ data: [] })),
+        fetchDoctorsList(adminId).catch(fail({ data: [] })),
+        fetchStatesList().catch(fail({ states: [] as string[] })),
+        fetchNotificationsList(adminId).catch(fail({ data: [] })),
       ]);
 
       setMrList(mrsRes.data || []);
@@ -438,7 +442,7 @@ export default function SendNotificationForm() {
     }
 
     const session = getAuthSession();
-    const adminId = session?.userId || 25;
+    const adminId = session?.userId ?? 0;
 
     setIsSubmitting(true);
 

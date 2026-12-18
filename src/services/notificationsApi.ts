@@ -1,6 +1,6 @@
 import { API_BASE_URL, apiEndpoints } from "@/config/apiConfig";
 import { authFetchJson } from "@/services/apiClient";
-import { getAuthSession } from "@/services/authSession";
+import { requireAdminId } from "@/services/authSession";
 
 export interface NotificationItem {
   id: number;
@@ -46,80 +46,27 @@ export interface SendNotificationResponse {
   id?: number;
 }
 
-const INITIAL_NOTIFICATIONS: NotificationItem[] = [
-  {
-    id: 1,
-    title: "New Product Launch Announcement",
-    module_name: "Promotional",
-    mrs: ["all"],
-    doctors: ["all"],
-    states: ["Maharashtra", "Gujarat"],
-    cities: ["Mumbai", "Pune", "Ahmedabad"],
-    created_by: "Lalit Patil",
-    created_by_id: 25,
-    created_on: "04 Aug 2026 10:00 AM",
-    sent_count: 154,
-  },
-];
-
-let localNotificationsStore: NotificationItem[] | null = null;
-
-function getLocalNotificationsStore(): NotificationItem[] {
-  if (typeof window !== "undefined") {
-    const saved = localStorage.getItem("rokonet_notifications_store");
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {
-        // Fallback
-      }
-    }
-  }
-  if (!localNotificationsStore) {
-    localNotificationsStore = [...INITIAL_NOTIFICATIONS];
-  }
-  return localNotificationsStore;
-}
-
-function saveLocalNotificationsStore(items: NotificationItem[]) {
-  localNotificationsStore = items;
-  if (typeof window !== "undefined") {
-    localStorage.setItem("rokonet_notifications_store", JSON.stringify(items));
-  }
-}
-
 export async function fetchNotificationsList(
   adminId: number,
 ): Promise<NotificationsListResponse> {
-  try {
-    const url = new URL(`${API_BASE_URL}${apiEndpoints.admin.notificationsList}`);
-    url.searchParams.set("admin_id", String(adminId || 25));
+  const url = new URL(`${API_BASE_URL}${apiEndpoints.admin.notificationsList}`);
+  url.searchParams.set("admin_id", String(requireAdminId(adminId)));
 
-    const { response, data } = await authFetchJson<NotificationsListResponse>(
-      url.toString(),
-      { method: "GET" }
-    );
+  const { response, data } = await authFetchJson<NotificationsListResponse>(
+    url.toString(),
+    { method: "GET" }
+  );
 
-    if (response.ok && data.status === "success" && Array.isArray(data.data)) {
-      return data;
-    }
-  } catch {
-    // Fallback to local store
+  if (!response.ok || data.status !== "success" || !Array.isArray(data.data)) {
+    throw new Error(data.message || "Failed to load notifications");
   }
-
-  const items = getLocalNotificationsStore();
-  return {
-    status: "success",
-    data: items,
-    total: items.length,
-  };
+  return data;
 }
 
 export async function sendNotification(
   payload: SendNotificationPayload,
 ): Promise<SendNotificationResponse> {
-  const session = getAuthSession();
-  const adminId = payload.admin_id || session?.userId || 25;
+  const adminId = requireAdminId(payload.admin_id);
 
   const citiesFormatted =
     !payload.cities || payload.cities.includes("all") || payload.cities.length === 0
@@ -146,30 +93,16 @@ export async function sendNotification(
     doctor_ids: doctorIdsFormatted,
   };
 
-  try {
-    const { response, data } = await authFetchJson<SendNotificationResponse>(
-      `${API_BASE_URL}${apiEndpoints.admin.notificationsCreate}`,
-      {
-        method: "POST",
-        body: JSON.stringify(requestBody),
-      }
-    );
-
-    if (response.ok && data) {
-      return data;
+  const { response, data } = await authFetchJson<SendNotificationResponse>(
+    `${API_BASE_URL}${apiEndpoints.admin.notificationsCreate}`,
+    {
+      method: "POST",
+      body: JSON.stringify(requestBody),
     }
-  } catch {
-    // Network/server fallback for testing
-  }
+  );
 
-  return {
-    status: "success",
-    message: "Notifications sent successfully",
-    cities: citiesFormatted,
-    mr_ids: mrIdsFormatted,
-    doctor_ids: doctorIdsFormatted,
-    recipient_count: 38,
-    mr_count: 21,
-    doctor_count: 17,
-  };
+  if (!response.ok || data.status !== "success") {
+    throw new Error(data.message || "Failed to send notification");
+  }
+  return data;
 }

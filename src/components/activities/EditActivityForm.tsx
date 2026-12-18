@@ -57,7 +57,7 @@ export default function EditActivityForm({ activityId }: EditActivityFormProps) 
 
   const loadActivity = useCallback(async () => {
     const session = getAuthSession();
-    const adminId = session?.userId || 25;
+    const adminId = session?.userId ?? 0;
 
     setIsLoading(true);
     setError("");
@@ -110,7 +110,7 @@ export default function EditActivityForm({ activityId }: EditActivityFormProps) 
     }
 
     const session = getAuthSession();
-    const adminId = session?.userId || 25;
+    const adminId = session?.userId ?? 0;
 
     if (!activity) {
       setError("Activity details missing.");

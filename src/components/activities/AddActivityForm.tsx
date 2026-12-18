@@ -139,7 +139,7 @@ export default function AddActivityForm() {
     }
 
     const session = getAuthSession();
-    const adminId = session?.userId || 25;
+    const adminId = session?.userId ?? 0;
 
     setIsSubmitting(true);
 

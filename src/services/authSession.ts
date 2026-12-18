@@ -54,3 +54,12 @@ export function updateAuthProfile(fields: {
     ...fields,
   });
 }
+
+/** The signed-in admin's id; throws instead of guessing when there is none. */
+export function requireAdminId(adminId?: number | null): number {
+  const id = adminId || getAuthSession()?.userId;
+  if (!id) {
+    throw new Error("Not signed in. Please sign in again.");
+  }
+  return id;
+}

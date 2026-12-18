@@ -102,7 +102,7 @@ export default function ActivitiesCrud() {
 
   const loadActivities = useCallback(async (isSilent = false) => {
     const session = getAuthSession();
-    const adminId = session?.userId || 25;
+    const adminId = session?.userId ?? 0;
 
     if (isSilent) {
       setIsRefreshing(true);
