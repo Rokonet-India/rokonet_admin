@@ -45,7 +45,7 @@ export default function AdminListTable({
   const cols = columns.map(normalizeColumn);
   // Keep row actions reachable while the table scrolls sideways on small screens.
   const pinActions = cols[cols.length - 1]?.label === "Actions"
-    ? "[&_tbody_td:last-child]:sticky [&_tbody_td:last-child]:right-0 [&_tbody_td:last-child]:bg-surface [&_tbody_td:last-child]:shadow-[-10px_0_10px_-10px_rgb(15_23_42/0.15)] [&_th:last-child]:sticky [&_th:last-child]:right-0 dark:[&_th:last-child]:bg-gray-800"
+    ? "[&_tbody_td:last-child]:sticky [&_tbody_td:last-child]:right-0 [&_tbody_td:last-child]:bg-surface [&_th:last-child]:sticky [&_th:last-child]:right-0 dark:[&_th:last-child]:bg-gray-800"
     : "";
 
   return (
