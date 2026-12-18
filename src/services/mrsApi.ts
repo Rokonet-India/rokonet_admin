@@ -34,20 +34,6 @@ export interface MRsListResponse {
   message?: string;
 }
 
-export interface CreateMRPayload {
-  admin_id: number;
-  name: string;
-  mobile: string;
-  email: string;
-  company?: string;
-  company_name?: string;
-}
-
-export interface CreateMRResponse extends MR {
-  status?: string;
-  message?: string;
-}
-
 export type { ActiveSession } from "@/types/activeSession";
 
 export interface MRViewResponse extends MR {
@@ -103,24 +89,6 @@ export async function fetchMRsList(
   if (!response.ok || data.status !== "success" || !Array.isArray(data.data)) {
     throw new Error(data.message || "Failed to load MRs");
   }
-  return data;
-}
-
-export async function createMR(
-  payload: CreateMRPayload,
-): Promise<CreateMRResponse> {
-  const { response, data } = await authFetchJson<CreateMRResponse>(
-    `${API_BASE_URL}${apiEndpoints.admin.mrsCreate}`,
-    {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }
-  );
-
-  if (!response.ok) {
-    throw new Error(data.message || "Failed to create MR");
-  }
-
   return data;
 }
 

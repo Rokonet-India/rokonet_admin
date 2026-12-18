@@ -29,8 +29,6 @@ const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / who
 const fmt = (n: number) => n.toLocaleString("en-IN");
 
 const QUICK_ACTIONS: [label: string, href: string, icon: string][] = [
-  ["Add Doctor", "/doctor/add", "fa-solid fa-user-doctor"],
-  ["Add MR", "/mr/add", "fa-solid fa-user-tie"],
   ["Post Job", "/jobs/add", "fa-solid fa-briefcase"],
   ["Post News", "/news/add", "fa-solid fa-newspaper"],
   ["Send Notification", "/send-notification", "fa-solid fa-bell"],

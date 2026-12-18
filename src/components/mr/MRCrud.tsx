@@ -300,8 +300,6 @@ export default function MRCrud() {
     <>
       <AdminListPageLayout
         pageTitle="MR"
-        createHref="/mr/add"
-        createLabel="Create MR"
         onRefresh={() => loadMRs(true)}
         isLoading={isLoading}
         isRefreshing={isRefreshing}

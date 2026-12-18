@@ -40,21 +40,6 @@ export interface DoctorsListResponse {
   message?: string;
 }
 
-export interface CreateDoctorPayload {
-  admin_id: number;
-  name: string;
-  mobile: string;
-  email: string;
-  role: "doctor";
-  is_active: number;
-  profile_picture?: string;
-}
-
-export interface CreateDoctorResponse extends Doctor {
-  user_id?: number;
-  message?: string;
-}
-
 export interface DoctorViewResponse extends Doctor {
   status: string;
   user_id?: number;
@@ -109,24 +94,6 @@ export async function fetchDoctorsList(
   if (!response.ok || data.status !== "success" || !Array.isArray(data.data)) {
     throw new Error(data.message || "Failed to load doctors");
   }
-  return data;
-}
-
-export async function createDoctor(
-  payload: CreateDoctorPayload,
-): Promise<CreateDoctorResponse> {
-  const { response, data } = await authFetchJson<CreateDoctorResponse>(
-    `${API_BASE_URL}${apiEndpoints.admin.doctorsCreate}`,
-    {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }
-  );
-
-  if (!response.ok) {
-    throw new Error(data.message || "Failed to create doctor");
-  }
-
   return data;
 }
 

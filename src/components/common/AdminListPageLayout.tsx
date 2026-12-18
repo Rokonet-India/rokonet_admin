@@ -6,8 +6,8 @@ import React from "react";
 
 interface AdminListPageLayoutProps {
   pageTitle: string;
-  createHref: string;
-  createLabel: string;
+  createHref?: string;
+  createLabel?: string;
   onRefresh: () => void;
   isLoading?: boolean;
   isRefreshing?: boolean;
@@ -63,9 +63,11 @@ export default function AdminListPageLayout({
       actions={
         <>
           {secondaryAction}
-          <Link href={createHref} className="btn-success">
-            <i className="fa-solid fa-plus text-xs" /> {createLabel}
-          </Link>
+          {createHref && (
+            <Link href={createHref} className="btn-success">
+              <i className="fa-solid fa-plus text-xs" /> {createLabel}
+            </Link>
+          )}
         </>
       }
       stats={stats}

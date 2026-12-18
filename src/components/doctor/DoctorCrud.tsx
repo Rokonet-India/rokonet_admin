@@ -333,8 +333,6 @@ export default function DoctorCrud() {
     <>
       <AdminListPageLayout
         pageTitle="Doctor"
-        createHref="/doctor/add"
-        createLabel="Create Doctor"
         onRefresh={() => loadDoctors(true)}
         isLoading={isLoading}
         isRefreshing={isRefreshing}
