@@ -40,7 +40,7 @@ export function AdminDetailSection({
   children: React.ReactNode;
 }) {
   return (
-    <div className="border-t border-slate-100 pt-3 pb-3 first:border-t-0 first:pt-0 dark:border-slate-700">
+    <div className="pt-3 pb-3 first:pt-0">
       <h2 className="section-title mb-2 flex items-center gap-1.5">
         {iconClass && <i className={`${iconClass} text-[11px]`} />}
         {title}
@@ -149,7 +149,7 @@ export default function AdminDetailViewLayout({
       {isLoading ? <div className="py-6 text-center text-xs text-slate-400">Loading…</div> : children}
       {footerExtra}
       {!isLoading && showAudit && (
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-slate-100 pt-2 text-xs text-slate-500 dark:border-slate-700">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-2 text-xs text-slate-500">
           <AuditLine label="Created" by={createdBy} on={createdOn} />
           <AuditLine label="Updated" by={updatedBy} on={updatedOn} />
         </div>

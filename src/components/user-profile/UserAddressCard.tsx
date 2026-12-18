@@ -26,7 +26,7 @@ export default function UserAddressCard({
   isLoading,
 }: UserAddressCardProps) {
   return (
-    <div className="border-t border-slate-100 pt-3 dark:border-slate-700">
+    <div className="pt-3">
       <div className="mb-2">
         <h4 className="section-title">
           Address & Location

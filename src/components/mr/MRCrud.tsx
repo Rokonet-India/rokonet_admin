@@ -370,7 +370,6 @@ export default function MRCrud() {
       >
         <AdminListTable
           columns={[
-            { key: "sr_no", label: "Sr. No", align: "center" },
             { key: "name", label: "Name", sortable: true, align: "start" },
             { key: "company", label: "Company", sortable: true, align: "center" },
             {
@@ -412,15 +411,11 @@ export default function MRCrud() {
             )
           }
         >
-          {paginatedMRs.map((mr, index) => {
+          {paginatedMRs.map((mr) => {
             const imageUrl = getMRImageUrl(mr.profile_picture);
-            const serialNumber = (page - 1) * pageSize + index + 1;
 
             return (
               <TableRow key={mr.id}>
-                <TableCell className={centeredCellClass}>
-                  {serialNumber}
-                </TableCell>
                 <TableCell className={centeredCellClass}>
                   <div className="flex min-w-0 max-w-64 items-center gap-2.5">
                     <UserAvatar name={mr.name} src={imageUrl} size={32} />

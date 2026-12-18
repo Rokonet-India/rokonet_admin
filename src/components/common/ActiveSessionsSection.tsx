@@ -83,7 +83,7 @@ export default function ActiveSessionsSection({
 
   return (
     <>
-      <div className="border-t border-slate-100 py-3 dark:border-gray-800">
+      <div className="py-3">
         <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-white/90">
           <i className="fa-solid fa-desktop text-gray-500 dark:text-gray-400" />
           Active Sessions

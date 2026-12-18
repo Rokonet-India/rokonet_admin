@@ -403,7 +403,6 @@ export default function DoctorCrud() {
       >
         <AdminListTable
           columns={[
-            { key: "sr_no", label: "Sr. No", align: "center" },
             { key: "name", label: "Name", sortable: true, align: "start" },
             { key: "hospital", label: "Hospital", sortable: true, align: "center" },
             {
@@ -437,13 +436,11 @@ export default function DoctorCrud() {
           sortDirection={sortDirection}
           onSort={handleSort}
         >
-          {paginatedDoctors.map((doctor, index) => {
+          {paginatedDoctors.map((doctor) => {
             const imageUrl = getDoctorImageUrl(doctor.profile_picture);
-            const serialNumber = (page - 1) * pageSize + index + 1;
 
             return (
               <TableRow key={doctor.id}>
-                <TableCell className={cellClass}>{serialNumber}</TableCell>
                 <TableCell className={cellClass}>
                   <div className="flex min-w-0 max-w-64 items-center gap-2.5">
                     <UserAvatar name={doctor.name} src={imageUrl} size={32} />

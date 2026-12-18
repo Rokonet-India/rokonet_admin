@@ -13,8 +13,8 @@ const STAT_TONE = { dark: "text-slate-900 dark:text-white", green: "text-emerald
 
 /**
  * Algova page frame: breadcrumb (Home › crumbs › title) over one card whose header row is
- * back · centred icon + title + reload, then the page's actions centred on their own row,
- * then the stats/filters toolbar, then the content.
+ * back · centred icon + title + reload · actions on the right, then the stats/filters toolbar,
+ * then the content.
  */
 export default function PageShell({
   title,
@@ -107,14 +107,8 @@ export default function PageShell({
               </button>
             )}
           </div>
-          <div />
+          <div className="flex flex-wrap items-center justify-end gap-1.5">{actions}</div>
         </div>
-
-        {actions && (
-          <div className="mb-2 flex flex-wrap items-center justify-center gap-1.5 border-y border-slate-100 py-2 dark:border-slate-700">
-            {actions}
-          </div>
-        )}
 
         {(stats || filters) && (
           <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">

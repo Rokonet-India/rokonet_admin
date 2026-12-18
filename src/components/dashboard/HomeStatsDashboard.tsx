@@ -134,7 +134,7 @@ export default function HomeStatsDashboard() {
           <Kpi label="Medical Reps" value={show(mrs?.total)} detail={mrs && `${fmt(mrs.active)} active`} href="/mr" />
         </div>
 
-        <div className="border-t border-slate-100 pt-3 dark:border-slate-700">
+        <div className="pt-3">
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="section-title">Records by module</h2>
             <div className="flex items-center gap-3 text-xs text-slate-500">

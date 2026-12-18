@@ -27,7 +27,7 @@ export default function UserInfoCard({
   isLoading,
 }: UserInfoCardProps) {
   return (
-    <div className="border-t border-slate-100 pt-3 dark:border-slate-700">
+    <div className="pt-3">
       <div className="mb-2">
         <h4 className="section-title">
           Personal Information

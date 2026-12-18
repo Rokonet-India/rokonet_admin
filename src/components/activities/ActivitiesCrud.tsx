@@ -306,7 +306,6 @@ export default function ActivitiesCrud() {
       >
         <AdminListTable
           columns={[
-            { key: "sr_no", label: "Sr. No", align: "center" },
             { key: "title", label: "Title", sortable: true, align: "start" },
             { key: "city", label: "City", sortable: true, align: "center" },
             {
@@ -341,16 +340,12 @@ export default function ActivitiesCrud() {
             )
           }
         >
-          {paginatedActivities.map((act, index) => {
+          {paginatedActivities.map((act) => {
             const imageUrl = getActivityImageUrl(act.image_url || act.profile_picture);
-            const serialNumber = (page - 1) * pageSize + index + 1;
             const displayTitle = act.title || act.name || "Activity";
 
             return (
               <TableRow key={act.id}>
-                <TableCell className={centeredCellClass}>
-                  {serialNumber}
-                </TableCell>
                 <TableCell className={centeredCellClass}>
                   <div className="flex min-w-0 max-w-64 items-center gap-2.5">
                     <UserAvatar name={displayTitle} src={imageUrl} size={32} />

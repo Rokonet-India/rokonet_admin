@@ -170,7 +170,7 @@ export default function AdminView({ adminId }: AdminViewProps) {
       >
         {admin ? (
           <>
-            <div className="border-b border-slate-100 py-3 dark:border-gray-800">
+            <div className="py-3">
               <div className="flex items-center gap-3">
                 <UserAvatar
                   name={admin.name}

@@ -171,7 +171,7 @@ export default function JobView({ jobId }: JobViewProps) {
       >
         {job ? (
           <>
-            <div className="border-b border-slate-100 py-3 dark:border-gray-800">
+            <div className="py-3">
               <p className="text-lg font-semibold text-gray-800 dark:text-white/90">
                 {job.title}
               </p>

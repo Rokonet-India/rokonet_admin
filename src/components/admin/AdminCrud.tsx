@@ -274,7 +274,6 @@ export default function AdminCrud() {
       >
         <AdminListTable
           columns={[
-            { key: "sr_no", label: "Sr. No", align: "center" },
             { key: "name", label: "Name", sortable: true, align: "start" },
             { key: "mobile", label: "Mobile", sortable: true, align: "center" },
             { key: "email", label: "Email", sortable: true, align: "center" },
@@ -299,16 +298,12 @@ export default function AdminCrud() {
             )
           }
         >
-          {sortedAdmins.map((admin, index) => {
+          {sortedAdmins.map((admin) => {
             const imageUrl = getAdminImageUrl(admin.image);
-            const serialNumber = (page - 1) * pageSize + index + 1;
             const isActive = normalizeAdminIsActive(admin.is_active);
 
             return (
               <TableRow key={admin.id}>
-                <TableCell className={centeredCellClass}>
-                  {serialNumber}
-                </TableCell>
                 <TableCell className={centeredCellClass}>
                   <div className="flex min-w-0 max-w-64 items-center gap-2.5">
                     <UserAvatar name={admin.name} src={imageUrl} size={32} />

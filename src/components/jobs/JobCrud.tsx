@@ -244,7 +244,6 @@ export default function JobCrud() {
       >
         <AdminListTable
           columns={[
-            { key: "sr_no", label: "Sr. No", align: "center" },
             { key: "title", label: "Title", sortable: true, align: "center" },
             { key: "company", label: "Company", sortable: true, align: "center" },
             { key: "location", label: "Location", sortable: true, align: "center" },
@@ -268,15 +267,11 @@ export default function JobCrud() {
             )
           }
         >
-          {sortedJobs.map((job, index) => {
-            const serialNumber = (page - 1) * pageSize + index + 1;
+          {sortedJobs.map((job) => {
             const isActive = normalizeJobIsActive(job.is_active);
 
             return (
               <TableRow key={job.id}>
-                <TableCell className={centeredCellClass}>
-                  {serialNumber}
-                </TableCell>
                 <TableCell className={centeredCellClass}>
                   <span className="font-medium">{job.title}</span>
                 </TableCell>

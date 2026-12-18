@@ -244,7 +244,6 @@ export default function NewsCrud() {
       >
         <AdminListTable
           columns={[
-            { key: "sr_no", label: "Sr. No", align: "center" },
             { key: "title", label: "Title", sortable: true, align: "center" },
             {
               key: "category",
@@ -289,14 +288,10 @@ export default function NewsCrud() {
             )
           }
         >
-          {paginatedNews.map((item, index) => {
-            const serialNumber = (page - 1) * pageSize + index + 1;
+          {paginatedNews.map((item) => {
 
             return (
               <TableRow key={item.id}>
-                <TableCell className={centeredCellClass}>
-                  {serialNumber}
-                </TableCell>
                 <TableCell className={centeredCellClass}>
                   <span className="line-clamp-2 font-medium" title={item.title}>
                     {item.title}

@@ -142,7 +142,7 @@ export default function AdminEditFormLayout({
         <form id={formId} onSubmit={onSubmit}>
           {children}
           {showFooterActions && (
-            <div className="mt-2 flex justify-end gap-2 border-t border-slate-100 pt-3 dark:border-slate-700">
+            <div className="mt-2 flex justify-end gap-2 pt-3">
               <Link href={cancelHref} className="btn-ghost">Cancel</Link>
               {saveButton(true)}
             </div>
