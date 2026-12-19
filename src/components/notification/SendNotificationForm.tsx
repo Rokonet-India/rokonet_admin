@@ -8,15 +8,11 @@ import AdminEditFormLayout, {
 import Input from "@/components/form/input/InputField";
 import Select from "@/components/form/Select";
 import Alert from "@/components/ui/alert/Alert";
-import Badge from "@/components/ui/badge/Badge";
-import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table";
 import { getAuthSession } from "@/services/authSession";
 import { fetchCitiesByState, fetchStatesList } from "@/services/commonApi";
 import { fetchDoctorsList, Doctor } from "@/services/doctorsApi";
 import { fetchMRsList, MR } from "@/services/mrsApi";
 import {
-  NotificationItem,
-  fetchNotificationsList,
   sendNotification,
 } from "@/services/notificationsApi";
 import React, { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -87,7 +83,6 @@ const STATE_CITY_MAP: Record<string, string[]> = {
   "Madhya Pradesh": ["Bhopal", "Indore", "Gwalior", "Jabalpur", "Ujjain"],
 };
 
-const cellClass = "border-b border-slate-100 px-2 py-1.5 text-center text-[13px] whitespace-nowrap text-slate-700 dark:border-slate-700/60 dark:text-slate-300";
 
 interface CustomMultiSelectProps {
   label: string;
@@ -309,24 +304,19 @@ export default function SendNotificationForm() {
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
 
-  const [history, setHistory] = useState<NotificationItem[]>([]);
-  const [isLoadingHistory, setIsLoadingHistory] = useState(true);
-
   const loadInitialData = useCallback(async () => {
     const session = getAuthSession();
     const adminId = session?.userId ?? 0;
 
-    setIsLoadingHistory(true);
     try {
       const fail = <T,>(empty: T) => (err: unknown) => {
         setError(err instanceof Error ? err.message : "Failed to load data.");
         return empty;
       };
-      const [mrsRes, drsRes, statesRes, historyRes] = await Promise.all([
+      const [mrsRes, drsRes, statesRes] = await Promise.all([
         fetchMRsList(adminId).catch(fail({ data: [] })),
         fetchDoctorsList(adminId).catch(fail({ data: [] })),
         fetchStatesList().catch(fail({ states: [] as string[] })),
-        fetchNotificationsList(adminId).catch(fail({ data: [] })),
       ]);
 
       setMrList(mrsRes.data || []);
@@ -334,11 +324,8 @@ export default function SendNotificationForm() {
       if (statesRes && Array.isArray(statesRes.states) && statesRes.states.length > 0) {
         setApiStates(statesRes.states);
       }
-      setHistory(historyRes.data || []);
     } catch {
       // Fallback handled
-    } finally {
-      setIsLoadingHistory(false);
     }
   }, []);
 

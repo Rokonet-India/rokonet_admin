@@ -1,98 +1,39 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
-import flatpickr from "flatpickr";
-import "flatpickr/dist/flatpickr.css";
+import { useId } from "react";
 import Label from "./Label";
 import { CalenderIcon } from "../../icons";
-import type { Instance } from "flatpickr/dist/types/instance";
-import Hook = flatpickr.Options.Hook;
-import DateOption = flatpickr.Options.DateOption;
 
 type PropsType = {
   id?: string;
-  mode?: "single" | "multiple" | "range" | "time";
   value?: string;
   onValueChange?: (value: string) => void;
-  onChange?: Hook | Hook[];
-  defaultDate?: DateOption;
   label?: string;
   placeholder?: string;
-  maxDate?: DateOption;
   disableFuture?: boolean;
   className?: string;
 };
 
 const inputClassName =
-  "h-8 w-full cursor-pointer rounded-full border appearance-none px-3 py-1 pr-8 text-[13px] placeholder:text-gray-400 focus:outline-hidden focus:ring-1 bg-transparent text-gray-800 border-gray-300 focus:border-brand-500 focus:ring-brand-500/20 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:border-gray-700 dark:focus:border-brand-800";
+  "h-8 w-full cursor-pointer rounded-full border appearance-none px-3 py-1 pr-8 text-[13px] focus:outline-hidden focus:ring-1 bg-transparent text-gray-800 border-gray-300 focus:border-brand-500 focus:ring-brand-500/20 dark:bg-gray-900 dark:text-white/90 dark:border-gray-700 dark:focus:border-brand-800 dark:[color-scheme:dark]";
+
+// Local calendar date: toISOString() is UTC and would be "yesterday" before 05:30 IST.
+function localToday() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
 
 export default function DatePicker({
   id,
-  mode,
   value,
   onValueChange,
-  onChange,
   label,
-  defaultDate,
   placeholder,
-  maxDate,
   disableFuture = false,
   className = "",
 }: PropsType) {
   const generatedId = useId().replace(/:/g, "");
   const inputId = id ?? generatedId;
-  const inputRef = useRef<HTMLInputElement>(null);
-  const flatpickrRef = useRef<Instance | null>(null);
-
-  useEffect(() => {
-    if (!inputRef.current) {
-      return;
-    }
-
-    flatpickrRef.current = flatpickr(inputRef.current, {
-      mode: mode || "single",
-      monthSelectorType: "static",
-      dateFormat: "Y-m-d",
-      defaultDate: value || defaultDate || undefined,
-      maxDate: disableFuture ? "today" : maxDate,
-      onChange: (selectedDates, dateStr, instance) => {
-        onValueChange?.(dateStr);
-        if (onChange) {
-          if (Array.isArray(onChange)) {
-            onChange.forEach((handler) =>
-              handler(selectedDates, dateStr, instance)
-            );
-          } else {
-            onChange(selectedDates, dateStr, instance);
-          }
-        }
-      },
-    });
-
-    return () => {
-      flatpickrRef.current?.destroy();
-      flatpickrRef.current = null;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    const instance = flatpickrRef.current;
-    if (!instance) {
-      return;
-    }
-
-    const currentValue = instance.input.value;
-    if (value === currentValue) {
-      return;
-    }
-
-    if (value) {
-      instance.setDate(value, false);
-    } else {
-      instance.clear();
-    }
-  }, [value]);
 
   return (
     <div className={className}>
@@ -100,10 +41,15 @@ export default function DatePicker({
 
       <div className="relative">
         <input
-          ref={inputRef}
+          type="date"
           id={inputId}
-          readOnly
-          placeholder={placeholder}
+          // API may send "YYYY-MM-DD HH:MM:SS"; the native input accepts only the date part.
+          value={(value ?? "").slice(0, 10)}
+          max={disableFuture ? localToday() : undefined}
+          onChange={(e) => onValueChange?.(e.target.value)}
+          onClick={(e) => e.currentTarget.showPicker?.()}
+          aria-label={label ? undefined : placeholder}
+          title={placeholder}
           className={inputClassName}
         />
 

@@ -67,7 +67,6 @@ export default function ActivityView({ activityId }: ActivityViewProps) {
       return;
     }
 
-    const session = getAuthSession();
     setIsTogglingActive(true);
     setError("");
 

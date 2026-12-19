@@ -1,7 +1,6 @@
 "use client";
 
 import AdminListPageLayout, {
-  filterSelectClass,
 } from "@/components/common/AdminListPageLayout";
 import AdminListPagination from "@/components/common/AdminListPagination";
 import AdminListTable from "@/components/common/AdminListTable";

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 // /api/* handles its own auth (401 from the proxy).
-const PUBLIC_PATHS = ["/signin", "/signup", "/reset-password", "/api"];
+const PUBLIC_PATHS = ["/signin", "/api"];
 
 function isPublicPath(pathname: string) {
   return PUBLIC_PATHS.some(
@@ -10,7 +10,7 @@ function isPublicPath(pathname: string) {
   );
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   // httpOnly refresh cookie set by /api/auth/login (readable here, not by browser JS)
   const isAuthenticated = Boolean(request.cookies.get("rk_rt")?.value);
@@ -20,10 +20,7 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(signInUrl);
   }
 
-  if (
-    isAuthenticated &&
-    (pathname === "/signin" || pathname === "/signup")
-  ) {
+  if (isAuthenticated && pathname === "/signin") {
     return NextResponse.redirect(new URL("/", request.url));
   }
 
